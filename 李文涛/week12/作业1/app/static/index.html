@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7f8">
+  <title>楼道消防安全识别</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="eyebrow"><span class="dot"></span> MULTIMODAL SAFETY CHECK</div>
+      <h1>楼道消防安全识别</h1>
+      <p>上传楼道照片，识别堆物、疏散阻塞与潜在起火风险。</p>
+    </header>
+
+    <section class="panel upload-panel" aria-labelledby="upload-title">
+      <h2 id="upload-title">上传现场照片</h2>
+      <p class="muted">支持 JPEG、PNG、WebP，单张不超过 10 MB</p>
+      <label class="dropzone" id="dropzone" for="image-input">
+        <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong>选择一张照片</strong>
+        <span class="muted">也可以将图片拖到这里</span>
+      </label>
+      <div id="preview-wrap" class="preview-wrap" hidden>
+        <img id="preview" alt="待识别照片预览">
+        <div class="file-row"><span id="file-name"></span><button id="remove-button" class="text-button" type="button">更换</button></div>
+      </div>
+      <button id="analyze-button" class="primary-button" type="button" disabled>开始识别</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="panel result-panel" aria-live="polite" hidden>
+      <div class="result-heading">
+        <div><div class="eyebrow">识别结果</div><h2 id="risk-label"></h2></div>
+        <span id="confidence" class="confidence"></span>
+      </div>
+      <p id="summary" class="summary"></p>
+      <div class="result-grid">
+        <div><h3>照片依据</h3><ul id="evidence"></ul></div>
+        <div><h3>处理建议</h3><ul id="recommendations"></ul></div>
+      </div>
+      <p id="review-note" class="review-note" hidden>图片信息不足，建议补拍清晰照片或由现场人员复核。</p>
+      <p class="disclaimer">识别结果仅供隐患筛查参考，请结合现场情况核实。</p>
+    </section>
+    <footer>图片仅用于本次识别，服务端不会保存上传照片。</footer>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
