@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>购物助手</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>历史会话</h2>
+      <button id="new-chat" type="button">＋ 新对话</button>
+      <ul id="session-list"></ul>
+    </aside>
+
+    <main class="chat">
+      <header class="chat-header">
+        <div>
+          <h1>购物助手</h1>
+          <p>售前 / 售后 / 物流 / 退换货，由 JEV 分类、DeepSeek 回复</p>
+        </div>
+        <span id="status" class="status">就绪</span>
+      </header>
+
+      <div id="messages" class="messages"></div>
+
+      <form id="composer" class="composer">
+        <textarea id="input" rows="1" maxlength="2000" placeholder="输入你的购物问题，例如：这款耳机有现货吗？"></textarea>
+        <button type="submit" id="send">发送</button>
+      </form>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
