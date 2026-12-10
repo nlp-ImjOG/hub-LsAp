@@ -1,0 +1,22 @@
+{
+  "session_id": "381a48c6ccba43668f6d28a2c2b06369",
+  "created_at": "2026-12-10T14:05:01+00:00",
+  "updated_at": "2026-12-10T14:10:41+00:00",
+  "status": "completed",
+  "title": "agent开发工程师",
+  "role_summary": "面向企业内部知识问答、客服工单分类和流程协作，负责使用 Python/FastAPI 开发 Agent 后端，建设与优化 RAG 检索及引用，接入查询/写入工具并保障调用稳定性，建立离线评测与线上日志，并与产品、客服和测试明确自动处理与人工介入边界。",
+  "technical_question_count": 5,
+  "nontechnical_question_count": 3,
+  "difficulty": "medium",
+  "question_count": 8,
+  "turn_count": 8,
+  "started_at": "2026-12-10T14:05:30+00:00",
+  "prepared_at": "2026-12-10T14:05:30+00:00",
+  "ended_at": "2026-12-10T14:10:39+00:00",
+  "report_generated_at": "2026-12-10T14:10:41+00:00",
+  "duration_seconds": 308.2,
+  "close_reason": "client",
+  "usage": {},
+  "overall_score": 67.2,
+  "report_available": true
+}

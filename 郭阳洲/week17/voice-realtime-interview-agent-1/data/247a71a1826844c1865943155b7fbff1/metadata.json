@@ -1,0 +1,22 @@
+{
+  "session_id": "247a71a1826844c1865943155b7fbff1",
+  "created_at": "2026-12-10T13:32:17+00:00",
+  "updated_at": "2026-12-10T13:32:52+00:00",
+  "status": "completed",
+  "title": "Chrome 播音验证（合成语音）",
+  "role_summary": "该岗位聚焦企业知识库场景下的文档检索、引用溯源与离线评测，要求候选人能设计并落地检索链路（含混合检索与重排）、保证答案可引用可追溯，并建立离线评测体系驱动迭代。面试以一道中等难度的技术深挖题为主，围绕候选人简历所述的企业知识库问答、混合检索与离线质量评测经历，核实其实现细节、技术选型依据、权衡取舍与个人贡献，同时对照岗位职责中的文档检索、引用和离线评测要求。",
+  "technical_question_count": 1,
+  "nontechnical_question_count": 0,
+  "difficulty": "medium",
+  "question_count": 1,
+  "turn_count": 3,
+  "started_at": "2026-12-10T13:32:24+00:00",
+  "prepared_at": "2026-12-10T13:32:24+00:00",
+  "ended_at": "2026-12-10T13:32:51+00:00",
+  "report_generated_at": "2026-12-10T13:32:52+00:00",
+  "duration_seconds": 26.1,
+  "close_reason": "client",
+  "usage": {},
+  "overall_score": 27.8,
+  "report_available": true
+}

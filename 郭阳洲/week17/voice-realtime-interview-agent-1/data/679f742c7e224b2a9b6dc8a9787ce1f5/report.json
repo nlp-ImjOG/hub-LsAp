@@ -1,0 +1,257 @@
+{
+  "overall_score": 39.9,
+  "model_overall_score": 29.8,
+  "dimension_scores": [
+    {
+      "dimension": "岗位匹配度",
+      "score": 46.5
+    },
+    {
+      "dimension": "专业能力",
+      "score": 29.9
+    },
+    {
+      "dimension": "项目事实证据",
+      "score": 43.6
+    },
+    {
+      "dimension": "回答结构",
+      "score": 14.8
+    },
+    {
+      "dimension": "表达清晰度",
+      "score": 64.7
+    }
+  ],
+  "question_results": [
+    {
+      "question": "你在简历中提到负责企业知识库问答、混合检索和离线质量评测，请以一个你实际参与的项目为例，讲讲它是如何实现的：整体架构和关键流程是怎样的？为什么选择混合检索而不是单一检索方式？在这个项目里你具体负责哪一部分，最终结果如何衡量？",
+      "category": "technical",
+      "status": "partial",
+      "score": 24.8
+    },
+    {
+      "question": "在企业知识库场景里做文档切分和召回，你会如何设计切分策略与召回方案？当用户问题表述模糊、或答案分散在多个文档片段中时，你会从哪些环节提升召回质量？请说明你会关注哪些指标以及如何权衡。",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "企业知识库问答要求答案可引用、可溯源。你会如何设计引用机制，让 Agent 输出的每个结论都能对应到具体文档片段？在跨文档、多个片段共同支撑一个结论，或检索片段与答案不完全匹配时，你如何处理并验证引用的准确性？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "离线评测是岗位的核心职责之一。如果要从零搭建企业知识库问答的离线评测体系，你会如何设计评测集、指标和运行流程？在自动评分（如模型打分）结果不稳定或与人工判断不一致时，你会如何提高评测结论的可信度？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "假设企业知识库规模持续增长，且答案质量要求较高。你会如何在“直接检索后生成”和“由 Agent 多步规划、多次检索再作答”之间做选择？请结合延迟、成本、可解释性和失败处理说明你的权衡，并谈谈复杂查询（多跳问题、需要组合多个条件）的处理思路。",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "你为什么想从事企业知识库方向的 Agent 开发？结合你对这个岗位职责的理解，谈谈你认为自己目前最匹配的能力，以及需要在哪些方面补齐。",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "知识库的质量标准往往需要和业务方、内容维护方共同确定。请举一个你与其它角色在质量要求或方案上存在分歧的例子：分歧点是什么，你如何推动达成一致，最终结果如何？",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "请讲一次你在项目中出现质量下降或需求不明确时如何处理的经历：你是怎么发现问题、如何定位原因、如何决策并推进解决的？过程中有没有需要你主动承担或说服他人的部分？",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    }
+  ],
+  "jev": {
+    "available": true,
+    "partial": false,
+    "model": "decision-model",
+    "request_id": "e1d5a44f-ad47-9f60-8e49-9659155a7808",
+    "request_ids": [
+      "e1d5a44f-ad47-9f60-8e49-9659155a7808",
+      "57bda09e-ce3e-91cb-aeaa-ba9d1471c7a1"
+    ],
+    "scores": {
+      "overall": {
+        "score": 29.8,
+        "confidence": 0.6584,
+        "probabilities": {
+          "0": 0.10809767246246338,
+          "1": 0.6168121695518494,
+          "2": 0.24916386604309082,
+          "3": 0.025155242532491684,
+          "4": 0.0007709739729762077
+        }
+      },
+      "job_match": {
+        "score": 46.5,
+        "confidence": 0.8006,
+        "probabilities": {
+          "0": 0.028597839176654816,
+          "1": 0.13154874742031097,
+          "2": 0.7945740818977356,
+          "3": 0.039965610951185226,
+          "4": 0.005313613917678595
+        }
+      },
+      "professional_skill": {
+        "score": 29.9,
+        "confidence": 0.7598,
+        "probabilities": {
+          "0": 0.04549082741141319,
+          "1": 0.7198997139930725,
+          "2": 0.22655463218688965,
+          "3": 0.007934424094855785,
+          "4": 0.0001204080181196332
+        }
+      },
+      "evidence": {
+        "score": 43.6,
+        "confidence": 0.3111,
+        "probabilities": {
+          "0": 0.15783706307411194,
+          "1": 0.22513501346111298,
+          "2": 0.35636115074157715,
+          "3": 0.23548735678195953,
+          "4": 0.025179423391819
+        }
+      },
+      "structure": {
+        "score": 14.8,
+        "confidence": 0.5056,
+        "probabilities": {
+          "0": 0.6657711863517761,
+          "1": 0.118778757750988,
+          "2": 0.17569230496883392,
+          "3": 0.0359671451151371,
+          "4": 0.0037906053476035595
+        }
+      },
+      "communication": {
+        "score": 64.7,
+        "confidence": 0.5555,
+        "probabilities": {
+          "0": 0.053149253129959106,
+          "1": 0.06111161410808563,
+          "2": 0.1915035843849182,
+          "3": 0.6340655088424683,
+          "4": 0.060170017182826996
+        }
+      },
+      "q1": {
+        "score": 24.8,
+        "confidence": 0.8825,
+        "probabilities": {
+          "0": 0.07433490455150604,
+          "1": 0.86000657081604,
+          "2": 0.06463415920734406,
+          "3": 0.0010093731107190251,
+          "4": 1.4939853826945182e-05
+        }
+      }
+    },
+    "answer_statuses": {
+      "q1": {
+        "status": "partial",
+        "confidence": 0.4573,
+        "probabilities": {
+          "answered": 0.04383036121726036,
+          "partial": 0.5658197402954102,
+          "unanswered": 0.06199215352535248,
+          "not_asked": 0.004638392012566328,
+          "insufficient_evidence": 0.3237193524837494
+        }
+      },
+      "q2": {
+        "status": "not_asked",
+        "confidence": 0.6891,
+        "probabilities": {
+          "answered": 0.028044939041137695,
+          "partial": 0.11130018532276154,
+          "unanswered": 0.05321945995092392,
+          "not_asked": 0.751285970211029,
+          "insufficient_evidence": 0.05614945665001869
+        }
+      },
+      "q3": {
+        "status": "not_asked",
+        "confidence": 0.9814,
+        "probabilities": {
+          "answered": 0.001005922444164753,
+          "partial": 0.0037665816489607096,
+          "unanswered": 0.0042861150577664375,
+          "not_asked": 0.9850974082946777,
+          "insufficient_evidence": 0.005843899678438902
+        }
+      },
+      "q4": {
+        "status": "not_asked",
+        "confidence": 0.9709,
+        "probabilities": {
+          "answered": 0.0009110885439440608,
+          "partial": 0.006000089459121227,
+          "unanswered": 0.010641627013683319,
+          "not_asked": 0.9767206311225891,
+          "insufficient_evidence": 0.005726573057472706
+        }
+      },
+      "q5": {
+        "status": "not_asked",
+        "confidence": 0.9937,
+        "probabilities": {
+          "answered": 9.06708010006696e-06,
+          "partial": 0.00010880294576054439,
+          "unanswered": 0.004760355222970247,
+          "not_asked": 0.9949967861175537,
+          "insufficient_evidence": 0.00012498586147557944
+        }
+      },
+      "q6": {
+        "status": "not_asked",
+        "confidence": 0.9524,
+        "probabilities": {
+          "answered": 0.0030620053876191378,
+          "partial": 0.014602153562009335,
+          "unanswered": 0.014559520408511162,
+          "not_asked": 0.9618860483169556,
+          "insufficient_evidence": 0.0058902292512357235
+        }
+      },
+      "q7": {
+        "status": "not_asked",
+        "confidence": 0.9932,
+        "probabilities": {
+          "answered": 2.8065699098078767e-06,
+          "partial": 1.940822767210193e-05,
+          "unanswered": 0.0053902617655694485,
+          "not_asked": 0.9945331811904907,
+          "insufficient_evidence": 5.4257267038337886e-05
+        }
+      },
+      "q8": {
+        "status": "not_asked",
+        "confidence": 0.9931,
+        "probabilities": {
+          "answered": 4.5691372179135215e-06,
+          "partial": 4.502713636611588e-05,
+          "unanswered": 0.0053810905665159225,
+          "not_asked": 0.9944425225257874,
+          "insufficient_evidence": 0.00012680355575866997
+        }
+      }
+    },
+    "latency_ms": 636.2,
+    "error": ""
+  }
+}

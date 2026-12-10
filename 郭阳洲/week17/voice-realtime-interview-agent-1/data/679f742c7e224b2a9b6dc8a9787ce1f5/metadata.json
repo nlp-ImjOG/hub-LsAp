@@ -1,0 +1,22 @@
+{
+  "session_id": "679f742c7e224b2a9b6dc8a9787ce1f5",
+  "created_at": "2026-12-10T14:34:24+00:00",
+  "updated_at": "2026-12-10T14:36:20+00:00",
+  "status": "completed",
+  "title": "Agent 开发工程师（合成语音测试）",
+  "role_summary": "面向企业知识库场景的 Agent 开发岗位，核心职责围绕文档检索、答案引用与离线评测三条主线：既要搭建可用的检索与 Agent 链路，也要让答案可溯源、可验证，并通过离线评测体系持续衡量与迭代质量。面试以中等难度为主，先深挖候选人简历中企业知识库问答、混合检索与离线质量评测的实际做法，再依次考察检索召回与切分策略、引用溯源、离线评测体系设计，以及复杂场景下的方案权衡；非技术题关注动机匹配、跨团队协作与问题处理经历。",
+  "technical_question_count": 5,
+  "nontechnical_question_count": 3,
+  "difficulty": "medium",
+  "question_count": 8,
+  "turn_count": 8,
+  "started_at": "2026-12-10T14:34:44+00:00",
+  "prepared_at": "2026-12-10T14:34:44+00:00",
+  "ended_at": "2026-12-10T14:36:19+00:00",
+  "report_generated_at": "2026-12-10T14:36:20+00:00",
+  "duration_seconds": 94.7,
+  "close_reason": "client",
+  "usage": {},
+  "overall_score": 39.9,
+  "report_available": true
+}

@@ -1,0 +1,22 @@
+{
+  "session_id": "8b540ad9d11d401baee4a982ce0d5113",
+  "created_at": "2026-12-10T13:25:16+00:00",
+  "updated_at": "2026-12-10T13:28:05+00:00",
+  "status": "completed",
+  "title": "agent开发工程师",
+  "role_summary": "面向企业内部知识问答、客服工单分类与流程协作场景，招聘具备 1–3 年 Python 与大模型应用开发经验的 Agent 开发工程师。重点考察 RAG 知识库建设、工具调用稳定性、FastAPI 后端设计、离线评测与日志分析，以及与产品、客服、测试协作界定自动处理边界的能力。",
+  "technical_question_count": 5,
+  "nontechnical_question_count": 3,
+  "difficulty": "medium",
+  "question_count": 8,
+  "turn_count": 2,
+  "started_at": "2026-12-10T13:25:41+00:00",
+  "prepared_at": "2026-12-10T13:25:41+00:00",
+  "ended_at": "2026-12-10T13:28:03+00:00",
+  "report_generated_at": "2026-12-10T13:28:05+00:00",
+  "duration_seconds": 141.9,
+  "close_reason": "client",
+  "usage": {},
+  "overall_score": 47.5,
+  "report_available": true
+}
