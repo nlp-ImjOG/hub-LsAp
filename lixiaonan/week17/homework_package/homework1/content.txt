@@ -1,0 +1,9 @@
+
+作业1: 基于jev （阿里云云端）构建如下的对话机器人：
+
+ - 用户可以输入购物相关的提问，如果提问不是购物相关的，则回答不知道。
+ - 用户如果是提问购物相关，需要判断为售前/售后/物流/退换货 类型
+ - 为每个购物提问的类型单独定义Agent 进行回复
+
+https://platform.qianwenai.com/docs/api-reference/decision-model-api
+

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 generate_data.py)",
+      "Bash(python3 -)"
+    ]
+  }
+}
