@@ -1,0 +1,246 @@
+{
+  "overall_score": 27.2,
+  "model_overall_score": 40.9,
+  "dimension_scores": [
+    {
+      "dimension": "岗位匹配度",
+      "score": 38.6
+    },
+    {
+      "dimension": "专业能力",
+      "score": 26.5
+    },
+    {
+      "dimension": "项目事实证据",
+      "score": 5.2
+    },
+    {
+      "dimension": "回答结构",
+      "score": 4.9
+    },
+    {
+      "dimension": "表达清晰度",
+      "score": 60.8
+    }
+  ],
+  "question_results": [
+    {
+      "question": "请以简历中的“内部知识库问答 Agent”为例，完整讲一下从用户提问到返回带引用答案的端到端流程：文档切片、关键词与向量混合检索、重排序和来源引用分别如何实现？为什么选择混合检索和重排序，而不是只用向量检索或单一排序？检索证据不足时你如何判断并提示用户补充问题？离线评测中正确回答从 76 条增至 88 条是如何验证的，你个人具体负责哪一部分？",
+      "category": "technical",
+      "status": "unanswered",
+      "score": null
+    },
+    {
+      "question": "岗位需要把业务需求拆成模型判断、工具调用和人工确认等步骤。请设计一个 FastAPI 服务接口，支持知识问答和工单分类两类请求，并说明请求/响应结构、同步与异步任务边界、状态流转、错误码以及人工确认如何接入。你会如何保证接口可观测、可测试？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "知识库问答中，如果检索到的证据不足以支持回答，你会如何设计追问、拒答或提示策略？请结合引用展示说明如何降低幻觉，并给出你会记录和评估的指标。",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "客服工单分流 Agent 需要调用查询类和写入类工具。请说明如何用结构化输出约束工具参数，并处理超时、重试和重复提交。对于高优先级工单必须人工确认，你会如何设计工具调用链和幂等策略？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "上线后出现错误答案和失败工具调用，你会如何建立离线测试集和线上日志分析流程，区分是模型判断、检索证据还是工具接口的问题？请说明日志字段、评测指标和迭代验证方法。",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "团队要求你与产品、客服和测试同事一起明确自动处理范围和人工介入场景。面对“产品希望尽量自动化、客服担心风险、测试需要可验收标准”的情况，你会如何拆解模糊需求并组织沟通？请举例说明你会如何向非技术同事解释方案取舍。",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "假设上线前发现某类写工单工具在高并发下可能重复提交，而产品仍希望按原定时间上线。你会如何处理这个冲突？请说明你如何评估风险、与产品和客服沟通、提出替代方案并推动决策。",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "请讲一次你在 Agent 或 RAG 项目中遇到效果不达预期、错误答案或失败调用引发负面反馈的经历。你当时如何定位问题、承担责任、向非技术同事解释并推动改进？最后如何复盘并避免复发？",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    }
+  ],
+  "jev": {
+    "available": true,
+    "partial": false,
+    "model": "decision-model",
+    "request_id": "94e75376-eecc-9f60-8f41-c24b2bada69b",
+    "request_ids": [
+      "94e75376-eecc-9f60-8f41-c24b2bada69b",
+      "b42a9eaf-10f3-9f75-a0e3-66fd5ec611ef"
+    ],
+    "scores": {
+      "overall": {
+        "score": 40.9,
+        "confidence": 0.1418,
+        "probabilities": {
+          "0": 0.19788864254951477,
+          "1": 0.29360729455947876,
+          "2": 0.252007395029068,
+          "3": 0.1895560920238495,
+          "4": 0.066940538585186
+        }
+      },
+      "job_match": {
+        "score": 38.6,
+        "confidence": 0.0,
+        "probabilities": {
+          "0": 0.40922003984451294,
+          "1": 0.10827992111444473,
+          "2": 0.19181348383426666,
+          "3": 0.11217260360717773,
+          "4": 0.17851398885250092
+        }
+      },
+      "professional_skill": {
+        "score": 26.5,
+        "confidence": 0.4757,
+        "probabilities": {
+          "0": 0.28438693284988403,
+          "1": 0.4658792018890381,
+          "2": 0.16794005036354065,
+          "3": 0.0685218870639801,
+          "4": 0.013271776027977467
+        }
+      },
+      "evidence": {
+        "score": 5.2,
+        "confidence": 0.825,
+        "probabilities": {
+          "0": 0.8900818824768066,
+          "1": 0.05651411414146423,
+          "2": 0.017845887690782547,
+          "3": 0.024459809064865112,
+          "4": 0.011098422110080719
+        }
+      },
+      "structure": {
+        "score": 4.9,
+        "confidence": 0.8363,
+        "probabilities": {
+          "0": 0.9040231704711914,
+          "1": 0.0360507033765316,
+          "2": 0.02395911142230034,
+          "3": 0.03139136731624603,
+          "4": 0.004575613420456648
+        }
+      },
+      "communication": {
+        "score": 60.8,
+        "confidence": 0.1591,
+        "probabilities": {
+          "0": 0.2284047156572342,
+          "1": 0.030139273032546043,
+          "2": 0.04323467239737511,
+          "3": 0.4778409004211426,
+          "4": 0.2203805148601532
+        }
+      }
+    },
+    "answer_statuses": {
+      "q1": {
+        "status": "unanswered",
+        "confidence": 0.3313,
+        "probabilities": {
+          "answered": 0.44375935196876526,
+          "partial": 0.021847601979970932,
+          "unanswered": 0.4650152921676636,
+          "not_asked": 0.05981423705816269,
+          "insufficient_evidence": 0.009563562460243702
+        }
+      },
+      "q2": {
+        "status": "not_asked",
+        "confidence": 0.9918,
+        "probabilities": {
+          "answered": 5.189208877709461e-06,
+          "partial": 7.824856584193185e-05,
+          "unanswered": 0.0061155348084867,
+          "not_asked": 0.9934400916099548,
+          "insufficient_evidence": 0.0003609388950280845
+        }
+      },
+      "q3": {
+        "status": "not_asked",
+        "confidence": 0.9387,
+        "probabilities": {
+          "answered": 0.018824758008122444,
+          "partial": 0.003209668444469571,
+          "unanswered": 0.025529440492391586,
+          "not_asked": 0.9509285688400269,
+          "insufficient_evidence": 0.0015075849369168282
+        }
+      },
+      "q4": {
+        "status": "not_asked",
+        "confidence": 0.9982,
+        "probabilities": {
+          "answered": 2.717142524488736e-05,
+          "partial": 9.566220251144841e-05,
+          "unanswered": 0.0011470475001260638,
+          "not_asked": 0.9985705614089966,
+          "insufficient_evidence": 0.00015950051601976156
+        }
+      },
+      "q5": {
+        "status": "not_asked",
+        "confidence": 0.9958,
+        "probabilities": {
+          "answered": 2.709676437007147e-06,
+          "partial": 8.717583841644228e-05,
+          "unanswered": 0.0031351412180811167,
+          "not_asked": 0.9966471791267395,
+          "insufficient_evidence": 0.00012778725067619234
+        }
+      },
+      "q6": {
+        "status": "not_asked",
+        "confidence": 0.9984,
+        "probabilities": {
+          "answered": 2.4806706733215833e-07,
+          "partial": 4.871606051892741e-06,
+          "unanswered": 0.0012137159937992692,
+          "not_asked": 0.9987260699272156,
+          "insufficient_evidence": 5.5088228691602126e-05
+        }
+      },
+      "q7": {
+        "status": "not_asked",
+        "confidence": 0.9993,
+        "probabilities": {
+          "answered": 4.922962304476641e-08,
+          "partial": 6.838295689703955e-07,
+          "unanswered": 0.0005601939628832042,
+          "not_asked": 0.9994322657585144,
+          "insufficient_evidence": 6.789472081436543e-06
+        }
+      },
+      "q8": {
+        "status": "not_asked",
+        "confidence": 0.9984,
+        "probabilities": {
+          "answered": 2.0095062609470915e-06,
+          "partial": 4.2682731873355806e-05,
+          "unanswered": 0.0011781579814851284,
+          "not_asked": 0.9987438321113586,
+          "insufficient_evidence": 3.328169623273425e-05
+        }
+      }
+    },
+    "latency_ms": 643.0,
+    "error": ""
+  }
+}
