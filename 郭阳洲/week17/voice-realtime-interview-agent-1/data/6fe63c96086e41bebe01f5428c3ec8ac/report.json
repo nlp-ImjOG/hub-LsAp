@@ -1,0 +1,246 @@
+{
+  "overall_score": 27.5,
+  "model_overall_score": 15.9,
+  "dimension_scores": [
+    {
+      "dimension": "岗位匹配度",
+      "score": 32.5
+    },
+    {
+      "dimension": "专业能力",
+      "score": 23.0
+    },
+    {
+      "dimension": "项目事实证据",
+      "score": 18.8
+    },
+    {
+      "dimension": "回答结构",
+      "score": 8.3
+    },
+    {
+      "dimension": "表达清晰度",
+      "score": 55.1
+    }
+  ],
+  "question_results": [
+    {
+      "question": "你简历中提到负责过企业知识库问答、混合检索和离线质量评测。请以一个你实际负责的知识库问答项目为例，先讲清整体架构和一次完整问答请求的处理链路，再重点说明混合检索部分是怎么实现的：向量检索和关键词检索分别承担什么角色、结果如何融合、为什么选这套方案而不是单一检索或其他替代方案？最后说说你个人具体负责哪一部分、上线后取得了什么可衡量的结果。",
+      "category": "technical",
+      "status": "unanswered",
+      "score": null
+    },
+    {
+      "question": "在企业知识库场景中，文档切分粒度会同时影响检索召回和引用准确性。请说明你会如何设计切分策略，切分粒度、重叠、是否保留标题层级和表格这类结构，分别会带来什么影响？如果业务文档里有大量长表格和跨页条款，你会怎么处理？",
+      "category": "technical",
+      "status": "unanswered",
+      "score": null
+    },
+    {
+      "question": "岗位要求答案必须带引用。请谈谈你如何保证模型输出的每一处引用都能真实对应到原文片段，而不是看起来合理但实际不存在的引用？当检索结果不足以支撑回答时，你希望系统怎么表现？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "离线质量评测是你负责的方向之一。请设计一套面向企业知识库问答的离线评测方案：评测集怎么构建，检索侧和生成侧分别看哪些指标，如何避免用大模型当裁判带来的偏差，以及这套评测怎么进入日常迭代流程？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "作为 Agent 开发工程师，系统不只是单轮问答。请对比单轮 RAG 与 Agent 式多步检索的差异：在多步场景下如何做检索规划、如何判断信息已经足够、如何处理工具调用失败或结果为空？同时谈谈多步带来的延迟和成本上升，你会怎么权衡？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "知识库问答里“答案对不对”往往由业务方判断，而工程侧看的是指标。请举一个你与产品或业务方在质量标准上出现分歧的例子：分歧点是什么，你怎么沟通推进，最后形成了什么可执行的共识？",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "你为什么选择 Agent 与知识库这个方向？过去一段时间你在检索、评测或 Agent 相关能力上是怎么持续学习的？请举一个你主动学习并应用到工作中的具体例子。",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "请讲一次你负责的项目出现进度延期或质量未达预期的经历：当时的情况是什么，你做了哪些判断和取舍，如何向相关方同步，最后结果如何？如果重来一次你会怎么做得不同？",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    }
+  ],
+  "jev": {
+    "available": true,
+    "partial": false,
+    "model": "decision-model",
+    "request_id": "df45f7b5-06ca-9228-9f18-4b8b88417ea6",
+    "request_ids": [
+      "df45f7b5-06ca-9228-9f18-4b8b88417ea6",
+      "8be3a639-a4a4-9b77-954e-6062813317b1"
+    ],
+    "scores": {
+      "overall": {
+        "score": 15.9,
+        "confidence": 0.6393,
+        "probabilities": {
+          "0": 0.3979383111000061,
+          "1": 0.5679875612258911,
+          "2": 0.03325076401233673,
+          "3": 0.0008142064907588065,
+          "4": 9.19861577131087e-06
+        }
+      },
+      "job_match": {
+        "score": 32.5,
+        "confidence": 0.4034,
+        "probabilities": {
+          "0": 0.17745690047740936,
+          "1": 0.353403776884079,
+          "2": 0.4621623456478119,
+          "3": 0.006307507399469614,
+          "4": 0.000669469649437815
+        }
+      },
+      "professional_skill": {
+        "score": 23.0,
+        "confidence": 0.8507,
+        "probabilities": {
+          "0": 0.12901723384857178,
+          "1": 0.821223795413971,
+          "2": 0.049371298402547836,
+          "3": 0.00037892634281888604,
+          "4": 8.713559509487823e-06
+        }
+      },
+      "evidence": {
+        "score": 18.8,
+        "confidence": 0.3721,
+        "probabilities": {
+          "0": 0.5062927603721619,
+          "1": 0.27942439913749695,
+          "2": 0.17100319266319275,
+          "3": 0.04103682562708855,
+          "4": 0.0022428627125918865
+        }
+      },
+      "structure": {
+        "score": 8.3,
+        "confidence": 0.7229,
+        "probabilities": {
+          "0": 0.7757295370101929,
+          "1": 0.11815419793128967,
+          "2": 0.10398641228675842,
+          "3": 0.0020773925352841616,
+          "4": 5.2323750423965976e-05
+        }
+      },
+      "communication": {
+        "score": 55.1,
+        "confidence": 0.2802,
+        "probabilities": {
+          "0": 0.12292525917291641,
+          "1": 0.08165310323238373,
+          "2": 0.29696986079216003,
+          "3": 0.4636940360069275,
+          "4": 0.03475772216916084
+        }
+      }
+    },
+    "answer_statuses": {
+      "q1": {
+        "status": "unanswered",
+        "confidence": 0.2654,
+        "probabilities": {
+          "answered": 0.0076012322679162025,
+          "partial": 0.19293822348117828,
+          "unanswered": 0.412312775850296,
+          "not_asked": 0.00656505161896348,
+          "insufficient_evidence": 0.380582720041275
+        }
+      },
+      "q2": {
+        "status": "unanswered",
+        "confidence": 0.4472,
+        "probabilities": {
+          "answered": 0.005462978966534138,
+          "partial": 0.10552430897951126,
+          "unanswered": 0.5577430129051208,
+          "not_asked": 0.0027835178188979626,
+          "insufficient_evidence": 0.3284861147403717
+        }
+      },
+      "q3": {
+        "status": "not_asked",
+        "confidence": 0.9756,
+        "probabilities": {
+          "answered": 4.188831735518761e-05,
+          "partial": 0.00022181286476552486,
+          "unanswered": 0.017347900196909904,
+          "not_asked": 0.9804579615592957,
+          "insufficient_evidence": 0.0019305044552311301
+        }
+      },
+      "q4": {
+        "status": "not_asked",
+        "confidence": 0.9728,
+        "probabilities": {
+          "answered": 0.00023941684048622847,
+          "partial": 0.0012654599267989397,
+          "unanswered": 0.01681283675134182,
+          "not_asked": 0.9782359600067139,
+          "insufficient_evidence": 0.003446366870775819
+        }
+      },
+      "q5": {
+        "status": "not_asked",
+        "confidence": 0.9856,
+        "probabilities": {
+          "answered": 1.554556001792662e-05,
+          "partial": 9.965124627342448e-05,
+          "unanswered": 0.011282381601631641,
+          "not_asked": 0.988455057144165,
+          "insufficient_evidence": 0.00014729776012245566
+        }
+      },
+      "q6": {
+        "status": "not_asked",
+        "confidence": 0.9925,
+        "probabilities": {
+          "answered": 2.9686218567803735e-06,
+          "partial": 1.999680171138607e-05,
+          "unanswered": 0.005908600986003876,
+          "not_asked": 0.9939781427383423,
+          "insufficient_evidence": 9.030684304889292e-05
+        }
+      },
+      "q7": {
+        "status": "not_asked",
+        "confidence": 0.9906,
+        "probabilities": {
+          "answered": 4.146030551055446e-05,
+          "partial": 0.0002310294657945633,
+          "unanswered": 0.0069541363045573235,
+          "not_asked": 0.9924606680870056,
+          "insufficient_evidence": 0.00031270121689885855
+        }
+      },
+      "q8": {
+        "status": "not_asked",
+        "confidence": 0.9971,
+        "probabilities": {
+          "answered": 6.756388870599039e-07,
+          "partial": 1.2673419405473396e-05,
+          "unanswered": 0.0023020561784505844,
+          "not_asked": 0.9976606369018555,
+          "insufficient_evidence": 2.384722938586492e-05
+        }
+      }
+    },
+    "latency_ms": 632.0,
+    "error": ""
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "overall_score": 41.3,
+  "model_overall_score": 54.9,
+  "dimension_scores": [
+    {
+      "dimension": "岗位匹配度",
+      "score": 63.1
+    },
+    {
+      "dimension": "专业能力",
+      "score": 39.2
+    },
+    {
+      "dimension": "项目事实证据",
+      "score": 7.8
+    },
+    {
+      "dimension": "回答结构",
+      "score": 21.2
+    },
+    {
+      "dimension": "表达清晰度",
+      "score": 75.4
+    }
+  ],
+  "question_results": [
+    {
+      "question": "请以你简历中的“内部知识库问答 Agent”为例，完整讲一下这个项目是如何实现的：从文档切片、关键词与向量混合检索、重排序到来源引用，为什么这样选？如果重做，你会替换或保留哪些环节？你在其中具体负责什么，100 道题离线评测从 76 条到 88 条的改进主要来自哪里？",
+      "category": "technical",
+      "status": "answered",
+      "score": 18.9
+    },
+    {
+      "question": "在企业知识库问答场景中，你会如何判定“检索证据不足”？证据不足时如何设计追问、提示或拒答策略？同时如何保证答案引用可追溯、避免模型编造？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "请用 FastAPI 设计一个 Agent 后端接口，把一次请求拆成模型判断、工具调用和人工确认等步骤。你会如何划分 API、任务状态和异步流程？人工确认超时或回调丢失时怎么处理？",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "接入写入类工具时，你会如何用结构化输出校验参数，并处理超时、重试和重复提交？请具体说明幂等键、重试策略和日志字段的设计思路。",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "你会如何建立离线测试集和线上日志分析机制，来定位错误答案及失败调用，并验证 RAG 或 Agent 迭代效果？请说明指标、样本设计和归因方法。",
+      "category": "technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "产品提出“知识助手要更智能，减少人工介入”，但没有明确范围。你会如何把需求拆成可交付任务，并向产品和客服解释自动处理与人工确认之间的取舍？",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "假设客服担心自动回复错误，测试又发现工单写入偶发重复，而产品希望尽快扩大自动处理比例。你会如何组织沟通并推动解决？",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    },
+    {
+      "question": "你为什么想从事企业内 Agent 应用后端开发？请举一个你主动发现质量问题并推动改进的经历，说明你如何复盘和持续学习。",
+      "category": "non_technical",
+      "status": "not_asked",
+      "score": null
+    }
+  ],
+  "jev": {
+    "available": true,
+    "partial": false,
+    "model": "decision-model",
+    "request_id": "d288d87e-00df-95d4-a0f4-447f1f9db74d",
+    "request_ids": [
+      "d288d87e-00df-95d4-a0f4-447f1f9db74d",
+      "00639a67-bd07-9aa1-9715-1a010d1ba3a6"
+    ],
+    "scores": {
+      "overall": {
+        "score": 54.9,
+        "confidence": 0.3798,
+        "probabilities": {
+          "0": 0.030246470123529434,
+          "1": 0.21357421576976776,
+          "2": 0.37165921926498413,
+          "3": 0.2989088296890259,
+          "4": 0.08561129122972488
+        }
+      },
+      "job_match": {
+        "score": 63.1,
+        "confidence": 0.1275,
+        "probabilities": {
+          "0": 0.0888807475566864,
+          "1": 0.0844670906662941,
+          "2": 0.30932945013046265,
+          "3": 0.24988633394241333,
+          "4": 0.2674362361431122
+        }
+      },
+      "professional_skill": {
+        "score": 39.2,
+        "confidence": 0.3353,
+        "probabilities": {
+          "0": 0.11539090424776077,
+          "1": 0.4272324740886688,
+          "2": 0.26779261231422424,
+          "3": 0.1543475240468979,
+          "4": 0.035236530005931854
+        }
+      },
+      "evidence": {
+        "score": 7.8,
+        "confidence": 0.7398,
+        "probabilities": {
+          "0": 0.8486142754554749,
+          "1": 0.06743301451206207,
+          "2": 0.03100557252764702,
+          "3": 0.029034579172730446,
+          "4": 0.023912545293569565
+        }
+      },
+      "structure": {
+        "score": 21.2,
+        "confidence": 0.2941,
+        "probabilities": {
+          "0": 0.6490342617034912,
+          "1": 0.09528597444295883,
+          "2": 0.05443276837468147,
+          "3": 0.1620994508266449,
+          "4": 0.03914749249815941
+        }
+      },
+      "communication": {
+        "score": 75.4,
+        "confidence": 0.6353,
+        "probabilities": {
+          "0": 0.049446891993284225,
+          "1": 0.011333433911204338,
+          "2": 0.04054727777838707,
+          "3": 0.6725316047668457,
+          "4": 0.22614067792892456
+        }
+      },
+      "q1": {
+        "score": 18.9,
+        "confidence": 0.6412,
+        "probabilities": {
+          "0": 0.337159663438797,
+          "1": 0.5973197221755981,
+          "2": 0.043887682259082794,
+          "3": 0.015422731637954712,
+          "4": 0.00621018884703517
+        }
+      }
+    },
+    "answer_statuses": {
+      "q1": {
+        "status": "answered",
+        "confidence": 0.8439,
+        "probabilities": {
+          "answered": 0.8751407265663147,
+          "partial": 0.00464671989902854,
+          "unanswered": 0.11726470291614532,
+          "not_asked": 0.002011403441429138,
+          "insufficient_evidence": 0.0009364006691612303
+        }
+      },
+      "q2": {
+        "status": "not_asked",
+        "confidence": 0.9867,
+        "probabilities": {
+          "answered": 0.0006812743959017098,
+          "partial": 0.0008699239115230739,
+          "unanswered": 0.008662812411785126,
+          "not_asked": 0.989331841468811,
+          "insufficient_evidence": 0.00045416041393764317
+        }
+      },
+      "q3": {
+        "status": "not_asked",
+        "confidence": 0.9939,
+        "probabilities": {
+          "answered": 3.584779733500909e-06,
+          "partial": 3.8180001865839586e-05,
+          "unanswered": 0.004652001895010471,
+          "not_asked": 0.9951006770133972,
+          "insufficient_evidence": 0.0002055195946013555
+        }
+      },
+      "q4": {
+        "status": "not_asked",
+        "confidence": 0.991,
+        "probabilities": {
+          "answered": 1.2521055396064185e-05,
+          "partial": 9.464183676755056e-05,
+          "unanswered": 0.006925511639565229,
+          "not_asked": 0.9927654266357422,
+          "insufficient_evidence": 0.00020192029478494078
+        }
+      },
+      "q5": {
+        "status": "not_asked",
+        "confidence": 0.9972,
+        "probabilities": {
+          "answered": 8.600519322499167e-06,
+          "partial": 3.173768345732242e-05,
+          "unanswered": 0.002077452139928937,
+          "not_asked": 0.9977439641952515,
+          "insufficient_evidence": 0.00013837881851941347
+        }
+      },
+      "q6": {
+        "status": "not_asked",
+        "confidence": 0.9976,
+        "probabilities": {
+          "answered": 2.9950660973554477e-07,
+          "partial": 1.0431724149384536e-05,
+          "unanswered": 0.001857670838944614,
+          "not_asked": 0.9980928301811218,
+          "insufficient_evidence": 3.879624273395166e-05
+        }
+      },
+      "q7": {
+        "status": "not_asked",
+        "confidence": 0.9992,
+        "probabilities": {
+          "answered": 2.044409441737116e-08,
+          "partial": 1.2928727528560557e-06,
+          "unanswered": 0.0006667494890280068,
+          "not_asked": 0.9993273019790649,
+          "insufficient_evidence": 4.667692792281741e-06
+        }
+      },
+      "q8": {
+        "status": "not_asked",
+        "confidence": 0.9951,
+        "probabilities": {
+          "answered": 2.2515012005897006e-06,
+          "partial": 3.421253495616838e-05,
+          "unanswered": 0.0038100038655102253,
+          "not_asked": 0.9960914254188538,
+          "insufficient_evidence": 6.206591933732852e-05
+        }
+      }
+    },
+    "latency_ms": 673.1,
+    "error": ""
+  }
+}
