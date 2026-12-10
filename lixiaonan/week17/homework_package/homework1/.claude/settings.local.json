@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls *)",
+      "WebFetch(domain:platform.qianwenai.com)",
+      "Bash(python3 -c \"import langchain, langchain_openai, dotenv, pytest, openai; print\\('deps ok'\\); import langchain; print\\('langchain', langchain.__version__\\)\")",
+      "Bash(python3 -m pytest tests/test_classifier.py tests/test_route.py tests/test_config.py -q)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 -m pytest tests/test_agents.py -q)",
+      "Bash(python3 main.py)",
+      "Bash(python3 run_acceptance.py --case T5,T8 --no-report)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(python3 run_acceptance.py --repeat 3)",
+      "Bash(python3 -m pytest -q)",
+      "Bash(grep -v \"^total\\\\|^d.*\\\\s\\\\.$\\\\|^d.*\\\\s\\\\.\\\\.$\")"
+    ]
+  }
+}
