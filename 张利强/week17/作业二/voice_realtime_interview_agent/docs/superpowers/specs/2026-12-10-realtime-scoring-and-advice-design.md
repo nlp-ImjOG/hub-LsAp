@@ -1,7 +1,7 @@
 # 实时打分 + 面试后建议 Agent — 设计
 
 日期：2026-12-10
-范围：`voice-realtime-interview-agent`
+范围：`voice_realtime_interview_agent`
 
 ## 1. 意图与为什么
 

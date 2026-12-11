@@ -6,11 +6,12 @@ This file provides guidance for coding agents working in this repository. Treat 
 
 This project is a Chinese voice mock-interview assistant. A candidate supplies a job description and résumé, receives a tailored interview plan with private answer points, completes a spoken interview with the Doubao Seeduplex realtime model, and gets one evidence-based report after the call.
 
-The product uses three model roles at separate stages:
+The product uses four model roles at separate stages:
 
 - OpenAI Agents SDK (or a compatible configured model) is used during preparation to generate interview questions and private answer points.
 - Doubao Seeduplex conducts the live voice conversation.
-- Alibaba Cloud JEV `decision-model` runs after the interview: it classifies each generated question as answered / partial / unanswered / not asked / insufficient evidence, then scores five dimensions and each answer with five-level criteria. Each dimension has its own criteria, and each question's criteria include that question's focus and expected points. JEV's `score` is the probability-weighted expected criterion index (0–4), normalized to 0–100. The report computes its overall score as an equal-weighted average of the five dimension scores; JEV's independent overall assessment is retained only as a cross-check. No text-generation model is called after the interview. JEV does not generate prose; the final report contains its structured statuses and scores.
+- Alibaba Cloud JEV `decision-model` runs after the interview: it classifies each generated question as answered / partial / unanswered / not asked / insufficient evidence, then scores five dimensions and each answer with five-level criteria. Each dimension has its own criteria, and each question's criteria include that question's focus and expected points. JEV's `score` is the probability-weighted expected criterion index (0–4), normalized to 0–100. The report computes its overall score as an equal-weighted average of the five dimension scores; JEV's independent overall assessment is retained only as a cross-check. JEV does not generate prose; the final report contains its structured statuses and scores.
+- A post-interview advice agent (`agent/post_interview_advisor.py`) may generate coaching suggestions from the transcript using the configured `OPENAI_*` model. It runs outside the archive lock, has a hard timeout, and only cites verbatim candidate turns whose timestamps are verified by program code.
 
 Use the configured JEV endpoint/model and API keys from process environment variables or the root `.env`. Never print, commit, or expose API keys. The candidate résumé and job description are not persisted in browser local storage.
 
@@ -79,5 +80,9 @@ Open `http://127.0.0.1:8790`. There is no checked-in automated test suite or lin
 - JEV status judgments use `choice` over the complete transcript. The next JEV phase uses `score` with five ordered criteria levels; its expected score can be fractional and is normalized from 0–4 to 0–100. If JEV is unavailable, leave statuses and scores unavailable; do not call a language model as a fallback.
 - The JEV API supports at most 16 typed questions per request. The UI allows up to 20 interview questions; status judgment takes up to two calls, followed by up to two score calls for the overall result, five dimensions, and every question. Keep JEV failures visible and show scores/statuses as unavailable rather than substituting language-model judgments.
 - The interview should assess only job-related evidence. Do not infer or score protected or sensitive personal traits. Do not present a practice score as a hiring decision.
+- Realtime scoring: every `REALTIME_SCORE_INTERVAL_SECONDS` seconds, score the newly added transcript window with one JEV call across the same five dimensions, use a template comment, append the record to `live_scores.jsonl`, and push SSE `local.realtime_score` (`{record: ...}`). Skip windows with fewer than `REALTIME_SCORE_MIN_ENTRIES` candidate turns.
+- Realtime scoring failures emit `local.realtime_score_failed` and do not advance the window; after three consecutive failures the current window is abandoned and the interview continues.
+- Post-interview advice: `PostInterviewAdvisor` uses the configured `OPENAI_*` model to generate structured suggestions. Only verbatim candidate turns are accepted as citations, and program code verifies and backfills their `ts`. Advice is generated outside the archive lock; timeouts must not block the report.
+- Report fields `report.realtime_scores` and `report.advice` are returned by both `/api/extract` and `/api/history/<id>`.
 - Silence timing depends on browser audio playback completion (`output_audio.done` arrives before playback ends). Keep automatic call close behavior aligned with the existing playback watcher.
 - `agent/` must not be renamed to `agents/`; that name conflicts with the OpenAI Agents SDK package.
