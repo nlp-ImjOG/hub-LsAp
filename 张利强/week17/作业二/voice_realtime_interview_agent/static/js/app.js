@@ -31,6 +31,7 @@ let openingPlaybackTimer = null;
 let closeRequested = false;
 let closingText = "";
 let openingText = "";
+let liveScoreRecords = [];
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -52,6 +53,7 @@ const els = {
   recordBtn: $("recordBtn"), forceCommitBtn: $("forceCommitBtn"), callCloseBtn: $("callCloseBtn"),
   messages: $("messages"), clearMessagesBtn: $("clearMessagesBtn"),
   liveScores: $("liveScores"), liveScoreCards: $("liveScoreCards"),
+  liveTrend: $("liveTrend"), liveScoreNote: $("liveScoreNote"), liveScoreInterval: $("liveScoreInterval"),
   events: $("events"), clearEventsBtn: $("clearEventsBtn"),
   errorToast: $("errorToast"), errorToastTitle: $("errorToastTitle"),
   errorToastMessage: $("errorToastMessage"), errorToastCloseBtn: $("errorToastCloseBtn"),
@@ -998,7 +1000,11 @@ els.connectBtn.addEventListener("click", async () => {
     });
     sessionId = data.session_id;
     const realtime = data.realtime_scoring || {};
+    liveScoreRecords = [];
     if (els.liveScoreCards) els.liveScoreCards.replaceChildren();
+    if (els.liveTrend) els.liveTrend.replaceChildren();
+    if (els.liveScoreNote) { els.liveScoreNote.hidden = true; els.liveScoreNote.textContent = ""; }
+    if (els.liveScoreInterval) els.liveScoreInterval.textContent = `每 ${realtime.interval || 60} 秒更新`;
     if (els.liveScores) els.liveScores.hidden = !(realtime.enabled && Number(realtime.interval) > 0);
     closeRequested = false;
     els.callCloseBtn.disabled = false;
@@ -1057,12 +1063,19 @@ els.connectBtn.addEventListener("click", async () => {
 
       if (msg.type === "local.realtime_score") {
         if (els.liveScores) els.liveScores.hidden = false;
+        if (els.liveScoreNote) els.liveScoreNote.hidden = true;
+        if (msg.record) liveScoreRecords.push(msg.record);
         window.InterviewReportRender.renderLiveScoreCard(msg.record, els.liveScoreCards);
+        window.InterviewReportRender.renderLiveTrend(liveScoreRecords, els.liveTrend);
       }
 
       if (msg.type === "local.realtime_score_failed") {
         logEvent("• realtime score failed: " + (msg.error || "unknown"));
         if (els.liveScores) els.liveScores.hidden = false;
+        if (els.liveScoreNote) {
+          els.liveScoreNote.hidden = false;
+          els.liveScoreNote.textContent = msg.abandoned ? "实时评分已暂停，面试继续。" : "实时评分暂不可用，下一分钟重试。";
+        }
         addSystemMsg(msg.abandoned ? "实时评分已暂停，面试继续。" : "实时评分暂不可用，下一分钟重试。");
       }
 

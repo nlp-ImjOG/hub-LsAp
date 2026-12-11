@@ -2936,6 +2936,26 @@ pre {
   font-size: 9px;
 }
 
+.live-trend {
+  margin-bottom: 8px;
+}
+
+.live-trend svg {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.live-score-note {
+  margin: 0 0 8px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #fdf3e4;
+  color: #9b6c2d;
+  font-size: 9px;
+}
+
 .live-score-cards {
   display: grid;
   gap: 8px;

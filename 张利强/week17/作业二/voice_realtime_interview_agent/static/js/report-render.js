@@ -38,12 +38,7 @@
     return card;
   }
 
-  function renderRealtimeTrend(report, parent) {
-    const records = (report && report.realtime_scores) || [];
-    if (!records.length || !parent) return null;
-    const section = makeNode("section", "evaluation-section realtime-trend");
-    section.appendChild(makeNode("h3", "", "实时分数趋势"));
-
+  function buildTrendSvg(records) {
     const width = 600;
     const height = 120;
     const padding = 16;
@@ -66,7 +61,22 @@
     polyline.setAttribute("stroke-width", "2.5");
     polyline.setAttribute("stroke-linejoin", "round");
     svg.appendChild(polyline);
-    section.appendChild(svg);
+    return svg;
+  }
+
+  function renderLiveTrend(records, container) {
+    if (!records || !records.length || !container) return null;
+    const svg = buildTrendSvg(records);
+    container.replaceChildren(svg);
+    return svg;
+  }
+
+  function renderRealtimeTrend(report, parent) {
+    const records = (report && report.realtime_scores) || [];
+    if (!records.length || !parent) return null;
+    const section = makeNode("section", "evaluation-section realtime-trend");
+    section.appendChild(makeNode("h3", "", "实时分数趋势"));
+    section.appendChild(buildTrendSvg(records));
 
     const list = makeNode("ul", "realtime-trend-list");
     records.forEach(record => {
@@ -118,5 +128,5 @@
     return section;
   }
 
-  window.InterviewReportRender = { renderLiveScoreCard, renderRealtimeTrend, renderAdvice };
+  window.InterviewReportRender = { renderLiveScoreCard, renderLiveTrend, renderRealtimeTrend, renderAdvice };
 })();

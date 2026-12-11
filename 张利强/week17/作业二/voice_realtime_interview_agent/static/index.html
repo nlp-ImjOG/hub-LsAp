@@ -155,7 +155,9 @@
           <button id="clearMessagesBtn" type="button" class="link-btn">清空</button>
         </div>
         <div id="liveScores" class="live-scores" hidden aria-live="polite">
-          <div class="live-scores-head"><strong>实时评分</strong><span>每 60 秒更新</span></div>
+          <div class="live-scores-head"><strong>实时评分</strong><span id="liveScoreInterval">定时更新</span></div>
+          <div id="liveTrend" class="live-trend"></div>
+          <p id="liveScoreNote" class="live-score-note" hidden></p>
           <div id="liveScoreCards" class="live-score-cards"></div>
         </div>
         <div id="messages" class="messages"></div>

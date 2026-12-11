@@ -43,6 +43,8 @@ The root `.env` contains credentials and non-secret runtime settings. Keep it ou
 - `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` — interview-plan generation only.
 - `DASHSCOPE_API_KEY` — Alibaba Cloud JEV scores.
 - `JEV_URL`, `JEV_MODEL` — JEV endpoint and model.
+- `REALTIME_SCORE_INTERVAL_SECONDS`, `REALTIME_SCORE_MIN_ENTRIES` — live scoring interval (0 disables) and minimum candidate turns per window.
+- `ADVICE_TIMEOUT_SECONDS` — hard timeout for the post-interview advice model call.
 - `UPSTREAM_HOST`, `UPSTREAM_PATH`, `UPSTREAM_MODEL`, `DEFAULT_VOICE` — Seeduplex endpoint/model/voice.
 - `ACCESS_SIGN` — optional access gate.
 - `DATA_DIR` — local per-interview archive root; defaults to `./data`.
