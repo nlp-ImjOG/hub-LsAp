@@ -112,6 +112,8 @@
           section.appendChild(row);
         });
         if (report.jev?.error) section.appendChild(makeNode("p", "jev-meta warning", report.jev.error));
+        window.InterviewReportRender.renderRealtimeTrend(report, section);
+        window.InterviewReportRender.renderAdvice(report, section);
         root.appendChild(section);
       }
 

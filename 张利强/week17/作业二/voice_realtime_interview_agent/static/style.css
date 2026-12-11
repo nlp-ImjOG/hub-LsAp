@@ -2914,6 +2914,140 @@ pre {
   font-size: 9px;
 }
 
+.live-scores {
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid #e4ede7;
+  border-radius: 10px;
+  background: #f7fbf8;
+}
+
+.live-scores-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #40534a;
+  font-size: 10px;
+}
+
+.live-scores-head span {
+  color: #8a9690;
+  font-size: 9px;
+}
+
+.live-score-cards {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.live-score-card {
+  padding: 9px;
+  border: 1px solid #e8f0ea;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.live-score-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #4e755b;
+  font-size: 10px;
+}
+
+.live-score-overall {
+  color: #376b4e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.live-score-tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #eef4f0;
+  color: #718078;
+  font-size: 8px;
+}
+
+.live-score-tag.warning {
+  background: #fdf3e4;
+  color: #9b6c2d;
+}
+
+.realtime-trend-chart {
+  width: 100%;
+  height: auto;
+  margin: 4px 0 8px;
+  border-radius: 8px;
+  background: #f8fbf9;
+}
+
+.realtime-trend-list {
+  margin: 0;
+  padding-left: 16px;
+  color: #65736b;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.advice-note {
+  margin: 6px 0 9px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: #fdf3e4;
+  color: #9b6c2d;
+  font-size: 9px;
+}
+
+.advice-group {
+  margin-top: 10px;
+}
+
+.advice-group h4 {
+  margin: 0 0 6px;
+  color: #53645a;
+  font-size: 10px;
+}
+
+.advice-item {
+  margin: 7px 0;
+  padding: 8px 9px;
+  border: 1px solid #e9efeb;
+  border-radius: 8px;
+  background: #fcfdfc;
+}
+
+.advice-item > strong {
+  color: #4e755b;
+  font-size: 10px;
+}
+
+.advice-item > p {
+  margin-top: 4px;
+  color: #68766e;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.advice-item .advice-action {
+  color: #45574d;
+}
+
+.advice-quote {
+  margin: 6px 0 0;
+  padding: 5px 8px;
+  border-left: 2px solid #a7cbb3;
+  background: #f6faf7;
+  color: #62726a;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
 .technical-log {
   border-top: 1px solid #edf1ee;
   color: #77847d;

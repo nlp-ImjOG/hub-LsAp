@@ -77,6 +77,8 @@
       root.appendChild(section);
     }
     if (report.recommendation) root.appendChild(makeNode("p", "report-recommendation", report.recommendation));
+    window.InterviewReportRender.renderRealtimeTrend(report, root);
+    window.InterviewReportRender.renderAdvice(report, root);
     root.appendChild(makeNode("p", "report-caveat", "评价仅基于本次转写证据，用于练习复盘。"));
     elements.evaluationContent.replaceChildren(root);
     elements.evaluationStatus.textContent = "面试后报告已生成";

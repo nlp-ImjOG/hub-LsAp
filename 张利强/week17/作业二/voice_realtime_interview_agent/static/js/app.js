@@ -51,6 +51,7 @@ const els = {
   callStateBubble: $("callStateBubble"), callDuration: $("callDuration"),
   recordBtn: $("recordBtn"), forceCommitBtn: $("forceCommitBtn"), callCloseBtn: $("callCloseBtn"),
   messages: $("messages"), clearMessagesBtn: $("clearMessagesBtn"),
+  liveScores: $("liveScores"), liveScoreCards: $("liveScoreCards"),
   events: $("events"), clearEventsBtn: $("clearEventsBtn"),
   errorToast: $("errorToast"), errorToastTitle: $("errorToastTitle"),
   errorToastMessage: $("errorToastMessage"), errorToastCloseBtn: $("errorToastCloseBtn"),
@@ -996,6 +997,9 @@ els.connectBtn.addEventListener("click", async () => {
       loudness: 0,
     });
     sessionId = data.session_id;
+    const realtime = data.realtime_scoring || {};
+    if (els.liveScoreCards) els.liveScoreCards.replaceChildren();
+    if (els.liveScores) els.liveScores.hidden = !(realtime.enabled && Number(realtime.interval) > 0);
     closeRequested = false;
     els.callCloseBtn.disabled = false;
 
@@ -1049,6 +1053,17 @@ els.connectBtn.addEventListener("click", async () => {
       if (msg.type === "local.closed") {
         logEvent("• session closed");
         await finishCall(sessionId, msg.reason);
+      }
+
+      if (msg.type === "local.realtime_score") {
+        if (els.liveScores) els.liveScores.hidden = false;
+        window.InterviewReportRender.renderLiveScoreCard(msg.record, els.liveScoreCards);
+      }
+
+      if (msg.type === "local.realtime_score_failed") {
+        logEvent("• realtime score failed: " + (msg.error || "unknown"));
+        if (els.liveScores) els.liveScores.hidden = false;
+        addSystemMsg(msg.abandoned ? "实时评分已暂停，面试继续。" : "实时评分暂不可用，下一分钟重试。");
       }
 
       if (msg.type === "local.warning") {
