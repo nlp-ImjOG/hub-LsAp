@@ -3,8 +3,10 @@ from models import (
     ArchivedSessionConfig,
     EvaluateInterviewRequest,
     EvaluateInterviewResponse,
+    InterviewAdvice,
     InterviewArchiveMetadata,
     InterviewEvaluationReport,
+    InterviewRealtimeScore,
     InterviewTranscriptEntry,
     JEVInterviewState,
 )
@@ -18,6 +20,28 @@ from .report import assemble_interview_report
 from .summary import render_interview_summary
 
 
+def build_advisor():
+    """Build the advice client only when the generation model is configured."""
+    from config import ADVICE_TIMEOUT_SECONDS, openai_env
+    from agent.base.llm_client import LLMClient
+    from agent.post_interview_advisor import PostInterviewAdvisor
+
+    api_key, base_url, model = openai_env()
+    if not api_key:
+        return None
+    return PostInterviewAdvisor(
+        LLMClient(model=model, api_key=api_key, base_url=base_url),
+        timeout_seconds=ADVICE_TIMEOUT_SECONDS,
+    )
+
+
+def _load_realtime_scores(archive: SessionArchive) -> list[InterviewRealtimeScore]:
+    return [
+        InterviewRealtimeScore.model_validate(item)
+        for item in archive.read_jsonl("live_scores.jsonl")
+    ]
+
+
 def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewResponse:
     try:
         archive = SessionArchive(request.session_id)
@@ -26,6 +50,7 @@ def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewRe
     if not archive.exists():
         raise ValueError("session not found")
 
+    advice = None
     # 归档是评估输入与结果的唯一持久来源；锁覆盖缓存检查到写回，避免并发重复计分。
     with archive.exclusive():
         report = archive.read_json("report.json", model_type=InterviewEvaluationReport)
@@ -57,7 +82,6 @@ def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewRe
                 questions=config.questions,
             )
             report = assemble_interview_report(config.questions, result)
-            archive.write_json("report.json", report)
             archive.update_metadata(
                 report_generated_at=now_iso(),
                 overall_score=report.overall_score,
@@ -73,13 +97,40 @@ def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewRe
             and report.jev.scores.get("overall") is not None
         ):
             report = assemble_interview_report(config.questions, report.jev)
-            archive.write_json("report.json", report)
             archive.update_metadata(overall_score=report.overall_score)
+        report.realtime_scores = _load_realtime_scores(archive)
+        archive.write_json("report.json", report)
+        advice = archive.read_json("advice.json", model_type=InterviewAdvice)
+        if advice is not None:
+            report.advice = advice
         metadata = archive.read_json("metadata.json", model_type=InterviewArchiveMetadata) or InterviewArchiveMetadata(
             session_id=archive.id,
             created_at="",
             updated_at="",
         )
+
+    # 建议模型调用放在归档锁外，避免一次慢调用阻塞历史读取或并发 extract。
+    if advice is None:
+        advisor = build_advisor()
+        if advisor is not None:
+            try:
+                generated = advisor.generate(
+                    job_description=archive.read_text("job_description.txt"),
+                    candidate_resume=archive.read_text("resume.txt"),
+                    transcript=transcript,
+                    report=report,
+                )
+            except Exception as exc:
+                generated = InterviewAdvice(available=False, error=str(exc))
+            with archive.exclusive():
+                stored = archive.read_json("advice.json", model_type=InterviewAdvice)
+                if stored is None:
+                    archive.write_json("advice.json", generated)
+                    stored = generated
+                report.advice = stored
+                archive.write_json("report.json", report)
+
+    with archive.exclusive():
         archive.write_text("summary.md", render_interview_summary(
             metadata=metadata,
             config=config,

@@ -162,6 +162,42 @@ def render_interview_summary(
     if jev and jev.latency_ms is not None:
         lines.extend([f"JEV 累计响应时间：{_score(jev.latency_ms)} ms。", ""])
 
+    lines.extend(["## 实时分数趋势", ""])
+    realtime_scores = report.realtime_scores or []
+    if not realtime_scores:
+        lines.extend(["本次未产生实时分数。", ""])
+    else:
+        for item in realtime_scores:
+            comment = f" · {item.comment}" if item.comment else ""
+            lines.append(f"- 第 {item.index} 分钟：{_score(item.overall)} 分{comment}")
+        lines.append("")
+
+    lines.extend(["## 面试建议", ""])
+    advice = report.advice
+    if advice is None:
+        lines.extend(["未生成面试建议。", ""])
+    elif not advice.available:
+        lines.extend([f"建议生成不可用：{advice.error or '未知原因'}", ""])
+    else:
+        if advice.evidence_basis == "transcript_only":
+            lines.extend(["> 本次无可用 JEV 分数，建议仅依据转写。", ""])
+        if advice.summary:
+            lines.extend([advice.summary, ""])
+        for heading, items in (
+            ("优势", advice.strengths),
+            ("改进", advice.improvements),
+            ("下一步", advice.next_steps),
+        ):
+            if not items:
+                continue
+            lines.extend([f"### {heading}", ""])
+            for entry in items:
+                action = f"（{entry.action}）" if entry.action else ""
+                lines.append(f"- **{entry.title}**：{entry.detail}{action}")
+                for quote in entry.quotes:
+                    lines.extend([f"  > {quote.ts} · “{quote.text}”"])
+            lines.append("")
+
     lines.extend([f"## 面试对话记忆（完整转写，共 {len(transcript)} 条）", ""])
     if not transcript:
         lines.extend(["没有可用的语音转写记录。", ""])

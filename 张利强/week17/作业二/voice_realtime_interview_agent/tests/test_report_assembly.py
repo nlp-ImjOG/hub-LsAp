@@ -15,3 +15,109 @@ def test_realtime_scoring_disabled_when_interval_zero(monkeypatch):
     monkeypatch.setattr(config, "JEV_MODEL", "m")
     monkeypatch.setattr(config, "jev_api_key", lambda: "k")
     assert config.realtime_scoring_enabled() is False
+
+
+import threading
+
+from models import EvaluateInterviewRequest, InterviewAdvice
+from service.evaluation import evaluate_interview
+from storage.archive import SessionArchive
+
+
+class FakeAdvisor:
+    def __init__(self, advice):
+        self.advice = advice
+        self.calls = 0
+
+    def generate(self, **kwargs):
+        self.calls += 1
+        return self.advice
+
+
+def make_archive(tmp_path, monkeypatch):
+    monkeypatch.setattr("storage.archive.ARCHIVE_ROOT", tmp_path)
+    archive = SessionArchive.create(None, {"status": "completed", "title": "测试面试"})
+    archive.write_text("job_description.txt", "岗位")
+    archive.write_text("resume.txt", "简历")
+    archive.write_json("session_config.json", {
+        "title": "测试面试",
+        "questions": ["请自我介绍"],
+        "evaluation_criteria": "",
+    })
+    archive.write_transcript([
+        {"role": "user", "text": "你好", "ts": "2026-12-10T10:00:00Z"},
+        {"role": "assistant", "text": "请自我介绍", "ts": "2026-12-10T10:00:05Z"},
+    ])
+    archive.write_json("report.json", {
+        "overall_score": 70.0,
+        "dimension_scores": [],
+        "question_results": [{"question": "请自我介绍", "status": "answered", "score": 70.0}],
+        "jev": {"available": True, "scores": {}, "answer_statuses": {}},
+    })
+    archive.append_jsonl("live_scores.jsonl", {
+        "index": 1,
+        "ts": "2026-12-10T10:01:00Z",
+        "window_entries": 2,
+        "scores": [{"key": "job_match", "label": "岗位匹配度", "score": 60.0}],
+        "overall": 60.0,
+        "comment": "本轮「岗位匹配度」偏弱",
+        "comment_source": "template",
+    })
+    return archive
+
+
+def test_evaluation_attaches_realtime_scores_and_advice(tmp_path, monkeypatch):
+    archive = make_archive(tmp_path, monkeypatch)
+    advice = InterviewAdvice(available=True, summary="继续练习", evidence_basis="transcript_only")
+    fake = FakeAdvisor(advice)
+    monkeypatch.setattr("service.evaluation.build_advisor", lambda: fake)
+    result = evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
+    assert result.answers.realtime_scores[0].overall == 60.0
+    assert result.answers.advice.summary == "继续练习"
+    assert fake.calls == 1
+    assert archive.read_json("advice.json")["summary"] == "继续练习"
+    assert "面试建议" in archive.read_text("summary.md")
+
+
+def test_evaluation_reuses_existing_advice(tmp_path, monkeypatch):
+    archive = make_archive(tmp_path, monkeypatch)
+    archive.write_json("advice.json", {"available": True, "summary": "已存在"})
+    fake = FakeAdvisor(InterviewAdvice(available=True, summary="不应调用"))
+    monkeypatch.setattr("service.evaluation.build_advisor", lambda: fake)
+    result = evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
+    assert result.answers.advice.summary == "已存在"
+    assert fake.calls == 0
+
+
+def test_advice_is_generated_outside_archive_lock(tmp_path, monkeypatch):
+    archive = make_archive(tmp_path, monkeypatch)
+    acquired = []
+
+    class LockProbeAdvisor:
+        def generate(self, **kwargs):
+            def probe():
+                got = archive._lock.acquire(timeout=1.0)
+                acquired.append(got)
+                if got:
+                    archive._lock.release()
+            thread = threading.Thread(target=probe)
+            thread.start()
+            thread.join()
+            return InterviewAdvice(available=True, summary="ok")
+
+    monkeypatch.setattr("service.evaluation.build_advisor", lambda: LockProbeAdvisor())
+    evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
+    assert acquired == [True]
+
+
+def test_evaluation_survives_advisor_failure(tmp_path, monkeypatch):
+    archive = make_archive(tmp_path, monkeypatch)
+
+    class BrokenAdvisor:
+        def generate(self, **kwargs):
+            return InterviewAdvice(available=False, error="model down")
+
+    monkeypatch.setattr("service.evaluation.build_advisor", lambda: BrokenAdvisor())
+    result = evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
+    assert result.answers.advice.available is False
+    assert result.answers.overall_score == 70.0
