@@ -29,7 +29,16 @@ class TranscriptArchive(Protocol):
 class RealtimeInterviewerAgent:
     """将浏览器音频接入上游 Seeduplex，并在后台线程持续处理双向事件。"""
 
-    def __init__(self, config, *, archive: TranscriptArchive, on_finished=None):
+    def __init__(
+        self,
+        config,
+        *,
+        archive: TranscriptArchive,
+        on_finished=None,
+        scorer=None,
+        score_interval=0,
+        score_min_entries=2,
+    ):
         self.config = DuplexSessionConfig.model_validate(config)
         self.id = str(self.config.archive_id or archive.id)
         self.archive = archive
@@ -47,6 +56,13 @@ class RealtimeInterviewerAgent:
         self._on_finished = on_finished
         self._transcription_start = {}
         self._response_start = None
+        self.scorer = scorer
+        self.score_interval = max(0, int(score_interval or 0))
+        self.score_min_entries = max(1, int(score_min_entries or 1))
+        self.live_scores: list[dict] = []
+        self._scored_index = 0
+        self._score_failures = 0
+        self._score_thread = None
         self.archive.update_metadata(
             status="active",
             started_at=now_iso(),
@@ -60,6 +76,44 @@ class RealtimeInterviewerAgent:
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
         threading.Thread(target=self._watch, daemon=True).start()
+        if self.scorer is not None and self.score_interval > 0:
+            self._score_thread = threading.Thread(target=self._score_loop, daemon=True)
+            self._score_thread.start()
+
+    def _score_loop(self):
+        """每 N 秒对新增转写窗口打一次分；任何失败都不影响音频链路。"""
+        while not self.closed.wait(self.score_interval):
+            snapshot = self.transcript_snapshot()
+            window = snapshot[self._scored_index:]
+            candidate_turns = [item for item in window if item.get("role") == "user"]
+            if len(candidate_turns) < self.score_min_entries:
+                continue
+            try:
+                record = self.scorer.score_window(window, len(self.live_scores) + 1)
+            except Exception as exc:
+                self._score_failures += 1
+                abandoned = self._score_failures >= 3
+                self.emit("local.realtime_score_failed", {
+                    "index": len(self.live_scores) + 1,
+                    "error": str(exc),
+                    "abandoned": abandoned,
+                })
+                if abandoned:
+                    self._scored_index = len(snapshot)
+                    self._score_failures = 0
+                continue
+            self._score_failures = 0
+            self._scored_index = len(snapshot)
+            self.live_scores.append(record)
+            self.archive.append_jsonl("live_scores.jsonl", record)
+            self.emit("local.realtime_score", {"record": record})
+
+    def _stop_scoring(self):
+        """等待在途打分结束，避免评估读到 live_scores.jsonl 时缺最后一条。"""
+        thread = self._score_thread
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=5)
+        self._score_thread = None
 
     def emit(self, event_type, payload):
         """把上游或本地状态事件放入队列，由 SSE 请求线程转发给浏览器。"""
@@ -143,6 +197,7 @@ class RealtimeInterviewerAgent:
         finally:
             self.closed.set()
             self.ready.set()
+            self._stop_scoring()
             if self.client:
                 self.client.close()
             duration = round(time.time() - self.started_at, 1)
@@ -245,5 +300,6 @@ class RealtimeInterviewerAgent:
             except (WebSocketError, OSError):
                 pass
         self.closed.set()
+        self._stop_scoring()
 
 
