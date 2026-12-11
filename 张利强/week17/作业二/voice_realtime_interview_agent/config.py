@@ -43,6 +43,12 @@ AUDIO_IDLE_SECONDS = int(_setting("AUDIO_IDLE_SECONDS", "10"))
 OPENAI_BASE_URL_KEY = "OPENAI_BASE_URL"
 OPENAI_MODEL_KEY = "OPENAI_MODEL"
 
+# 实时评分：按新增转写窗口每 N 秒打一次分；0 表示关闭。
+REALTIME_SCORE_INTERVAL_SECONDS = int(_setting("REALTIME_SCORE_INTERVAL_SECONDS", "60"))
+REALTIME_SCORE_MIN_ENTRIES = int(_setting("REALTIME_SCORE_MIN_ENTRIES", "2"))
+# 面试后建议 Agent 的硬超时，避免模型挂住阻塞报告返回。
+ADVICE_TIMEOUT_SECONDS = int(_setting("ADVICE_TIMEOUT_SECONDS", "60"))
+
 
 def env_api_key():
     """读取语音服务密钥，兼容项目支持的多个环境变量名称。"""
@@ -64,3 +70,13 @@ def openai_env():
 def jev_api_key():
     """返回面试结束后 JEV 评估使用的 DashScope 密钥。"""
     return _setting("DASHSCOPE_API_KEY")
+
+
+def realtime_scoring_enabled():
+    """实时评分需要开启间隔、JEV 密钥与 JEV 端点三者齐备。"""
+    return (
+        REALTIME_SCORE_INTERVAL_SECONDS > 0
+        and bool(jev_api_key())
+        and bool(JEV_URL)
+        and bool(JEV_MODEL)
+    )

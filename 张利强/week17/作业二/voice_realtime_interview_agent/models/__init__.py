@@ -33,7 +33,17 @@ from .jev import (
     JEVResult,
     JEVStageResult,
 )
-from .report import ArchivedEvaluationRecord, InterviewDimensionScore, InterviewEvaluationReport, InterviewQuestionResult
+from .report import (
+    AdviceItem,
+    AdviceQuote,
+    ArchivedEvaluationRecord,
+    InterviewAdvice,
+    InterviewDimensionScore,
+    InterviewEvaluationReport,
+    InterviewQuestionResult,
+    InterviewRealtimeScore,
+    RealtimeScoreDimension,
+)
 from .archive import InterviewArchiveDetail, InterviewArchiveMetadata, InterviewArchiveSummary
 from .http import (
     APIErrorResponse,
@@ -51,12 +61,15 @@ from .http import (
     PrepareInterviewResponse,
     PromptRequest,
     PromptResponse,
+    RealtimeScoringStatus,
     SessionRequest,
     TextRequest,
 )
 
 
 __all__ = [
+    "AdviceItem",
+    "AdviceQuote",
     "ArchivedEvaluationRecord",
     "ArchivedSessionConfig",
     "APIErrorResponse",
@@ -74,6 +87,7 @@ __all__ = [
     "InputAudioCommitEvent",
     "InputAudioMuteEvent",
     "InputTextContent",
+    "InterviewAdvice",
     "InterviewArchiveDetail",
     "InterviewArchiveMetadata",
     "InterviewArchiveSummary",
@@ -83,6 +97,7 @@ __all__ = [
     "InterviewPreparationRequest",
     "InterviewQuestion",
     "InterviewQuestionResult",
+    "InterviewRealtimeScore",
     "InterviewTranscriptEntry",
     "JEVInterviewState",
     "JEVInterviewQuestion",
@@ -105,6 +120,8 @@ __all__ = [
     "RealtimeAudioFormat",
     "RealtimeAudioInput",
     "RealtimeAudioOutput",
+    "RealtimeScoringStatus",
+    "RealtimeScoreDimension",
     "RealtimeSessionConfig",
     "ResponseCreateEvent",
     "SessionCloseEvent",

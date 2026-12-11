@@ -98,9 +98,17 @@ class CreateVoiceSessionRequest(APIRequest):
     dialog_id: Optional[str] = None
 
 
+class RealtimeScoringStatus(BaseModel):
+    """Whether the live interview page should show realtime scores."""
+
+    enabled: bool = False
+    interval: int = 0
+
+
 class CreateVoiceSessionResponse(APIResponse):
     session_id: str
     has_env_key: bool
+    realtime_scoring: RealtimeScoringStatus = Field(default_factory=RealtimeScoringStatus)
 
 
 class SessionRequest(APIRequest):
