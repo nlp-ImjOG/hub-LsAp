@@ -36,9 +36,10 @@ def build_advisor():
 
 
 def _load_realtime_scores(archive: SessionArchive) -> list[InterviewRealtimeScore]:
+    # read_jsonl skips malformed or schema-invalid lines, so one bad record cannot break extract.
     return [
         InterviewRealtimeScore.model_validate(item)
-        for item in archive.read_jsonl("live_scores.jsonl")
+        for item in archive.read_jsonl("live_scores.jsonl", model_type=InterviewRealtimeScore)
     ]
 
 
@@ -51,9 +52,11 @@ def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewRe
         raise ValueError("session not found")
 
     advice = None
+    report_existed = False
     # 归档是评估输入与结果的唯一持久来源；锁覆盖缓存检查到写回，避免并发重复计分。
     with archive.exclusive():
         report = archive.read_json("report.json", model_type=InterviewEvaluationReport)
+        report_existed = report is not None
         transcript = [
             InterviewTranscriptEntry.model_validate(item)
             for item in archive.read_json("transcript.json", [])
@@ -109,10 +112,15 @@ def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewRe
             updated_at="",
         )
 
-    # 建议模型调用放在归档锁外，避免一次慢调用阻塞历史读取或并发 extract。
-    if advice is None:
+    # 建议只在本次新生成报告时调用；旧档案缺 advice.json 时保持原样，不补生成。
+    if advice is None and not report_existed:
         advisor = build_advisor()
-        if advisor is not None:
+        if advisor is None:
+            generated = InterviewAdvice(
+                available=False,
+                error="未配置 OPENAI_API_KEY，无法生成建议",
+            )
+        else:
             try:
                 generated = advisor.generate(
                     job_description=archive.read_text("job_description.txt"),
@@ -121,14 +129,14 @@ def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewRe
                     report=report,
                 )
             except Exception as exc:
-                generated = InterviewAdvice(available=False, error=str(exc))
-            with archive.exclusive():
-                stored = archive.read_json("advice.json", model_type=InterviewAdvice)
-                if stored is None:
-                    archive.write_json("advice.json", generated)
-                    stored = generated
-                report.advice = stored
-                archive.write_json("report.json", report)
+                generated = InterviewAdvice(available=False, error=str(exc) or type(exc).__name__)
+        with archive.exclusive():
+            stored = archive.read_json("advice.json", model_type=InterviewAdvice)
+            if stored is None:
+                archive.write_json("advice.json", generated)
+                stored = generated
+            report.advice = stored
+            archive.write_json("report.json", report)
 
     with archive.exclusive():
         archive.write_text("summary.md", render_interview_summary(

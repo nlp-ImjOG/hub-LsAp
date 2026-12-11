@@ -19,7 +19,13 @@ def test_realtime_scoring_disabled_when_interval_zero(monkeypatch):
 
 import threading
 
-from models import EvaluateInterviewRequest, InterviewAdvice
+from models import (
+    EvaluateInterviewRequest,
+    InterviewAdvice,
+    JEVNormalizedAnswerStatus,
+    JEVNormalizedScore,
+    JEVResult,
+)
 from service.evaluation import evaluate_interview
 from storage.archive import SessionArchive
 
@@ -34,7 +40,19 @@ class FakeAdvisor:
         return self.advice
 
 
-def make_archive(tmp_path, monkeypatch):
+class FakeEvaluator:
+    def __init__(self, **kwargs):
+        pass
+
+    def evaluate(self, *, state, questions):
+        return JEVResult(
+            available=True,
+            scores={"job_match": JEVNormalizedScore(score=70.0), "overall": JEVNormalizedScore(score=68.0)},
+            answer_statuses={"q1": JEVNormalizedAnswerStatus(status="answered")},
+        )
+
+
+def make_archive(tmp_path, monkeypatch, *, with_report=True):
     monkeypatch.setattr("storage.archive.ARCHIVE_ROOT", tmp_path)
     archive = SessionArchive.create(None, {"status": "completed", "title": "测试面试"})
     archive.write_text("job_description.txt", "岗位")
@@ -48,12 +66,13 @@ def make_archive(tmp_path, monkeypatch):
         {"role": "user", "text": "你好", "ts": "2026-12-10T10:00:00Z"},
         {"role": "assistant", "text": "请自我介绍", "ts": "2026-12-10T10:00:05Z"},
     ])
-    archive.write_json("report.json", {
-        "overall_score": 70.0,
-        "dimension_scores": [],
-        "question_results": [{"question": "请自我介绍", "status": "answered", "score": 70.0}],
-        "jev": {"available": True, "scores": {}, "answer_statuses": {}},
-    })
+    if with_report:
+        archive.write_json("report.json", {
+            "overall_score": 70.0,
+            "dimension_scores": [],
+            "question_results": [{"question": "请自我介绍", "status": "answered", "score": 70.0}],
+            "jev": {"available": True, "scores": {}, "answer_statuses": {}},
+        })
     archive.append_jsonl("live_scores.jsonl", {
         "index": 1,
         "ts": "2026-12-10T10:01:00Z",
@@ -66,16 +85,30 @@ def make_archive(tmp_path, monkeypatch):
     return archive
 
 
-def test_evaluation_attaches_realtime_scores_and_advice(tmp_path, monkeypatch):
+def test_old_archive_gets_realtime_scores_but_no_backfilled_advice(tmp_path, monkeypatch):
     archive = make_archive(tmp_path, monkeypatch)
+    fake = FakeAdvisor(InterviewAdvice(available=True, summary="不应调用"))
+    monkeypatch.setattr("service.evaluation.build_advisor", lambda: fake)
+    result = evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
+    assert result.answers.realtime_scores[0].overall == 60.0
+    assert result.answers.advice is None
+    assert fake.calls == 0
+    assert archive.read_json("advice.json") is None
+
+
+def test_new_report_generates_advice(tmp_path, monkeypatch):
+    archive = make_archive(tmp_path, monkeypatch, with_report=False)
     advice = InterviewAdvice(available=True, summary="继续练习", evidence_basis="transcript_only")
     fake = FakeAdvisor(advice)
+    monkeypatch.setattr("service.evaluation.PostInterviewEvaluator", FakeEvaluator)
     monkeypatch.setattr("service.evaluation.build_advisor", lambda: fake)
     result = evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
     assert result.answers.realtime_scores[0].overall == 60.0
     assert result.answers.advice.summary == "继续练习"
     assert fake.calls == 1
     assert archive.read_json("advice.json")["summary"] == "继续练习"
+    assert archive.read_json("report.json")["advice"]["summary"] == "继续练习"
+    assert archive.read_json("report.json")["realtime_scores"][0]["overall"] == 60.0
     assert "面试建议" in archive.read_text("summary.md")
 
 
@@ -90,7 +123,7 @@ def test_evaluation_reuses_existing_advice(tmp_path, monkeypatch):
 
 
 def test_advice_is_generated_outside_archive_lock(tmp_path, monkeypatch):
-    archive = make_archive(tmp_path, monkeypatch)
+    archive = make_archive(tmp_path, monkeypatch, with_report=False)
     acquired = []
 
     class LockProbeAdvisor:
@@ -105,13 +138,15 @@ def test_advice_is_generated_outside_archive_lock(tmp_path, monkeypatch):
             thread.join()
             return InterviewAdvice(available=True, summary="ok")
 
+    monkeypatch.setattr("service.evaluation.PostInterviewEvaluator", FakeEvaluator)
     monkeypatch.setattr("service.evaluation.build_advisor", lambda: LockProbeAdvisor())
     evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
     assert acquired == [True]
 
 
 def test_evaluation_survives_advisor_failure(tmp_path, monkeypatch):
-    archive = make_archive(tmp_path, monkeypatch)
+    archive = make_archive(tmp_path, monkeypatch, with_report=False)
+    monkeypatch.setattr("service.evaluation.PostInterviewEvaluator", FakeEvaluator)
 
     class BrokenAdvisor:
         def generate(self, **kwargs):
@@ -121,3 +156,13 @@ def test_evaluation_survives_advisor_failure(tmp_path, monkeypatch):
     result = evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
     assert result.answers.advice.available is False
     assert result.answers.overall_score == 70.0
+
+
+def test_new_report_without_openai_key_records_unavailable_advice(tmp_path, monkeypatch):
+    archive = make_archive(tmp_path, monkeypatch, with_report=False)
+    monkeypatch.setattr("service.evaluation.PostInterviewEvaluator", FakeEvaluator)
+    monkeypatch.setattr("service.evaluation.build_advisor", lambda: None)
+    result = evaluate_interview(EvaluateInterviewRequest(session_id=archive.id))
+    assert result.answers.advice.available is False
+    assert "OPENAI_API_KEY" in result.answers.advice.error
+    assert archive.read_json("advice.json")["available"] is False
