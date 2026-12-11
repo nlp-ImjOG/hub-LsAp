@@ -20,6 +20,7 @@ def test_realtime_scoring_disabled_when_interval_zero(monkeypatch):
 import threading
 
 from models import (
+    CreateVoiceSessionRequest,
     EvaluateInterviewRequest,
     InterviewAdvice,
     JEVNormalizedAnswerStatus,
@@ -27,6 +28,7 @@ from models import (
     JEVResult,
 )
 from service.evaluation import evaluate_interview
+from service.session_creation import create_voice_session
 from storage.archive import SessionArchive
 
 
@@ -166,3 +168,42 @@ def test_new_report_without_openai_key_records_unavailable_advice(tmp_path, monk
     assert result.answers.advice.available is False
     assert "OPENAI_API_KEY" in result.answers.advice.error
     assert archive.read_json("advice.json")["available"] is False
+
+
+def test_create_voice_session_uses_archived_context(tmp_path, monkeypatch):
+    archive = make_archive(tmp_path, monkeypatch)
+    archive.update_metadata(status="prepared")
+    archive.write_text("job_description.txt", "归档岗位")
+    archive.write_text("resume.txt", "归档简历")
+    archive.write_text("evaluation_criteria.txt", "归档标准")
+    captured = {}
+
+    class FakeScorer:
+        def __init__(self, **kwargs):
+            captured["scorer"] = kwargs
+
+    class FakeState:
+        def create(self, config, **kwargs):
+            captured["config"] = config
+            captured["state"] = kwargs
+            return type("Session", (), {"id": "x" * 32})()
+
+    monkeypatch.setattr("service.session_creation.env_api_key", lambda: "voice-key")
+    monkeypatch.setattr("service.session_creation.realtime_scoring_enabled", lambda: True)
+    monkeypatch.setattr("service.session_creation.RealtimeScorer", FakeScorer)
+    monkeypatch.setattr("service.session_creation.JEVClient", lambda **kwargs: object())
+    monkeypatch.setattr("service.session_creation.STATE", FakeState())
+
+    response = create_voice_session(CreateVoiceSessionRequest(
+        archive_id=archive.id,
+        questions=["请自我介绍"],
+        opening="开场",
+        closing="结束",
+    ))
+    assert captured["scorer"]["job_description"] == "归档岗位"
+    assert captured["scorer"]["candidate_resume"] == "归档简历"
+    assert captured["scorer"]["evaluation_criteria"] == "归档标准"
+    assert captured["config"].topic == "归档岗位"
+    assert captured["config"].resume == "归档简历"
+    assert captured["config"].evaluation_criteria == "归档标准"
+    assert response.realtime_scoring.enabled is True

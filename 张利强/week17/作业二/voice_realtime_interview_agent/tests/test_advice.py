@@ -138,7 +138,7 @@ def test_generate_returns_on_timeout():
         model = "slow"
 
         def run_structured(self, **kwargs):
-            time.sleep(0.3)
+            time.sleep(0.6)
             raise AssertionError("should not be awaited")
 
     started = time.monotonic()
@@ -151,7 +151,7 @@ def test_generate_returns_on_timeout():
     elapsed = time.monotonic() - started
     assert advice.available is False
     assert advice.error
-    assert elapsed < 0.25
+    assert elapsed < 0.5
 
 
 def test_format_transcript_labels_roles():

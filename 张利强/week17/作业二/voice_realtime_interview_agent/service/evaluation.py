@@ -102,10 +102,10 @@ def evaluate_interview(request: EvaluateInterviewRequest) -> EvaluateInterviewRe
             report = assemble_interview_report(config.questions, report.jev)
             archive.update_metadata(overall_score=report.overall_score)
         report.realtime_scores = _load_realtime_scores(archive)
-        archive.write_json("report.json", report)
         advice = archive.read_json("advice.json", model_type=InterviewAdvice)
         if advice is not None:
             report.advice = advice
+        archive.write_json("report.json", report)
         metadata = archive.read_json("metadata.json", model_type=InterviewArchiveMetadata) or InterviewArchiveMetadata(
             session_id=archive.id,
             created_at="",

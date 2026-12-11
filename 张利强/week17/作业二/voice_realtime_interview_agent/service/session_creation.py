@@ -40,7 +40,13 @@ def create_voice_session(request: CreateVoiceSessionRequest) -> CreateVoiceSessi
         archive_id = new_session_id()
         archive = SessionArchive.create(archive_id, {"status": "starting"})
 
-    topic = request.topic.strip() or request.job_description.strip()
+    # 从 archive_id 启动时，请求可能只带题号；优先沿用准备阶段保存的岗位、简历与标准。
+    archived_job_description = archive.read_text("job_description.txt")
+    archived_resume = archive.read_text("resume.txt")
+    archived_criteria = archive.read_text("evaluation_criteria.txt")
+    topic = request.topic.strip() or request.job_description.strip() or archived_job_description
+    candidate_resume = request.resume.strip() or archived_resume
+    evaluation_criteria = request.evaluation_criteria.strip() or archived_criteria
     question_payloads = [
         item.model_dump(mode="json", exclude_unset=True) if hasattr(item, "model_dump") else item
         for item in request.questions
@@ -55,17 +61,25 @@ def create_voice_session(request: CreateVoiceSessionRequest) -> CreateVoiceSessi
         request.agent_role.strip(),
         request.opening.strip(),
         request.closing.strip(),
-        candidate_resume=request.resume,
+        candidate_resume=candidate_resume,
     )
     # 用户填写的密钥只传给当前内存会话；归档配置仅保存不含密钥的会话参数。
     config_data = request.model_dump(mode="python", exclude={"api_key"})
-    config_data.update(api_key=api_key, archive_id=archive_id, topic=topic, questions=questions, instructions=instructions)
+    config_data.update(
+        api_key=api_key,
+        archive_id=archive_id,
+        topic=topic,
+        resume=candidate_resume,
+        evaluation_criteria=evaluation_criteria,
+        questions=questions,
+        instructions=instructions,
+    )
     session_config = DuplexSessionConfig.model_validate(config_data)
 
     archive.write_text("job_description.txt", topic)
-    if request.resume.strip() or not archive.read_text("resume.txt").strip():
-        archive.write_text("resume.txt", request.resume)
-    archive.write_text("evaluation_criteria.txt", request.evaluation_criteria)
+    if candidate_resume or not archived_resume:
+        archive.write_text("resume.txt", candidate_resume)
+    archive.write_text("evaluation_criteria.txt", evaluation_criteria)
     archive.write_json("session_config.json", ArchivedSessionConfig(
         title=request.title or "模拟面试",
         questions=questions,
@@ -77,9 +91,9 @@ def create_voice_session(request: CreateVoiceSessionRequest) -> CreateVoiceSessi
         scorer = RealtimeScorer(
             client=JEVClient(url=JEV_URL, model=JEV_MODEL),
             api_key=jev_api_key(),
-            job_description=archive.read_text("job_description.txt") or topic,
-            candidate_resume=archive.read_text("resume.txt") or request.resume,
-            evaluation_criteria=archive.read_text("evaluation_criteria.txt") or request.evaluation_criteria,
+            job_description=topic,
+            candidate_resume=candidate_resume,
+            evaluation_criteria=evaluation_criteria,
             min_entries=REALTIME_SCORE_MIN_ENTRIES,
         )
     session = STATE.create(
