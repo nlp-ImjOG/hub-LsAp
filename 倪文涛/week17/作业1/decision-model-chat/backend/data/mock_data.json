@@ -1,0 +1,22 @@
+{
+  "DEMO1001": {
+    "order": {"order_id": "DEMO1001", "product_name": "示例书包", "status": "pending_shipment"},
+    "logistics": {"status": "pending_shipment", "latest_event": "商家尚未发货，无运输轨迹"},
+    "return_request": null
+  },
+  "DEMO1002": {
+    "order": {"order_id": "DEMO1002", "product_name": "示例运动鞋", "status": "shipped"},
+    "logistics": {"status": "in_transit", "latest_event": "已到达示例配送站"},
+    "return_request": null
+  },
+  "DEMO1003": {
+    "order": {"order_id": "DEMO1003", "product_name": "示例蓝牙耳机", "status": "delivered"},
+    "logistics": {"status": "delivered", "latest_event": "订单已签收"},
+    "return_request": null
+  },
+  "DEMO1004": {
+    "order": {"order_id": "DEMO1004", "product_name": "示例台灯", "status": "return_in_progress"},
+    "logistics": {"status": "delivered", "latest_event": "原订单已签收"},
+    "return_request": {"type": "return_and_refund", "status": "reviewing", "latest_event": "退货退款申请审核中，尚未退款"}
+  }
+}
