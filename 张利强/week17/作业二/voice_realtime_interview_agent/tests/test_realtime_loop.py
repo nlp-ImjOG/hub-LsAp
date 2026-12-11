@@ -66,6 +66,12 @@ def test_loop_scores_user_speech_and_persists():
     agent._stop_scoring()
     assert agent.archive.records[0][0] == "live_scores.jsonl"
     assert agent._scored_index == 1
+    events = []
+    while not agent.events.empty():
+        events.append(agent.events.get_nowait())
+    score_events = [item for item in events if item.get("type") == "local.realtime_score"]
+    assert score_events
+    assert "record" in score_events[0] and score_events[0]["record"]["index"] == 1
 
 
 def test_loop_skips_windows_without_enough_candidate_turns():

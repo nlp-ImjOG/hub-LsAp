@@ -19,6 +19,30 @@ def _normalized(text: str) -> str:
     return "".join(str(text or "").split()).lower()
 
 
+def _collapsed_with_map(text: str) -> tuple[str, list[int]]:
+    """Return whitespace-stripped lowercase text plus original index for each char."""
+    chars = []
+    mapping = []
+    for index, char in enumerate(str(text or "")):
+        if char.isspace():
+            continue
+        chars.append(char.lower())
+        mapping.append(index)
+    return "".join(chars), mapping
+
+
+def _verbatim_slice(entry: InterviewTranscriptEntry, needle: str, max_chars: int) -> str | None:
+    if not needle:
+        return None
+    collapsed, mapping = _collapsed_with_map(entry.text)
+    position = collapsed.find(needle)
+    if position < 0:
+        return None
+    start = mapping[position]
+    end = mapping[position + len(needle) - 1] + 1
+    return str(entry.text)[start:end].strip()[:max_chars]
+
+
 def format_transcript(transcript: list[InterviewTranscriptEntry]) -> str:
     """Render the transcript with timestamps and speaker labels for the prompt."""
     lines = []
@@ -37,24 +61,26 @@ def validate_citations(
     max_chars: int = 120,
 ) -> tuple[list[AdviceItem], int]:
     """Keep only quotes found verbatim in candidate turns and backfill their timestamp."""
-    candidate_turns = [
-        (_normalized(entry.text), entry)
-        for entry in transcript
-        if entry.role == "user"
-    ]
+    candidate_turns = [entry for entry in transcript if entry.role == "user"]
     kept_items = []
     dropped = 0
     for item in items:
         kept_quotes = []
         for quote in item.quotes:
             needle = _normalized(quote.text)
-            match = next((entry for text, entry in candidate_turns if needle and needle in text), None)
+            match = None
+            snippet = None
+            for entry in candidate_turns:
+                snippet = _verbatim_slice(entry, needle, max_chars)
+                if snippet is not None:
+                    match = entry
+                    break
             if match is None or len(kept_quotes) >= max_per_item:
                 dropped += 1
                 continue
             kept_quotes.append(AdviceQuote(
                 ts=match.ts or "",
-                text=str(quote.text).strip()[:max_chars],
+                text=snippet,
             ))
         kept_items.append(item.model_copy(update={"quotes": kept_quotes}))
     return kept_items, dropped
@@ -86,6 +112,12 @@ class PostInterviewAdvisor:
             score_summary = "五维加权分：" + str(report.overall_score) + "\n" + "\n".join(score_lines)
         else:
             score_summary = "评分不可用，仅依据转写内容。"
+        question_lines = [
+            f"- Q{index}：{item.question}｜状态：{item.status}｜得分：{item.score if item.score is not None else '—'}"
+            for index, item in enumerate(report.question_results or [], 1)
+        ]
+        if question_lines:
+            score_summary += "\n逐题结果：\n" + "\n".join(question_lines)
         prompt = f"""岗位介绍：
 {job_description or "（未提供）"}
 
@@ -119,7 +151,7 @@ class PostInterviewAdvisor:
             return InterviewAdvice(
                 available=False,
                 evidence_basis="full" if jev_available else "transcript_only",
-                error=str(exc),
+                error=str(exc) or type(exc).__name__,
                 model=getattr(self._llm_client, "model", ""),
             )
         finally:

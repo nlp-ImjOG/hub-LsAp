@@ -1,3 +1,5 @@
+import time
+
 from agent.post_interview_advisor import (
     InterviewAdviceOutput,
     PostInterviewAdvisor,
@@ -53,6 +55,25 @@ def test_validate_citations_limits_quotes_per_item():
     assert dropped == 1
 
 
+def test_validate_citations_returns_exact_original_slice():
+    transcript = [
+        InterviewTranscriptEntry(
+            role="user",
+            text="我 负责排序模块，点击率提升了 12%。",
+            ts="2026-12-10T10:02:00Z",
+        ),
+    ]
+    item = AdviceItem(
+        title="证据具体",
+        detail="有结果",
+        quotes=[AdviceQuote(ts="", text="负责排序模块， 点击率提升了 12%。")],
+    )
+    kept, dropped = validate_citations([item], transcript)
+    assert dropped == 0
+    assert kept[0].quotes[0].text == "负责排序模块，点击率提升了 12%。"
+    assert kept[0].quotes[0].ts == "2026-12-10T10:02:00Z"
+
+
 def test_generate_returns_available_advice_with_model_name():
     output = InterviewAdviceOutput(
         summary="整体有项目经验，但证据不够量化。",
@@ -92,6 +113,45 @@ def test_generate_degrades_when_llm_raises():
     )
     assert advice.available is False
     assert "timeout" in advice.error
+
+
+def test_generate_degrades_when_llm_raises_without_message():
+    class Broken:
+        model = "broken"
+
+        def run_structured(self, **kwargs):
+            raise RuntimeError()
+
+    advice = PostInterviewAdvisor(Broken()).generate(
+        job_description="",
+        candidate_resume="",
+        transcript=TRANSCRIPT,
+        report=InterviewEvaluationReport(),
+        timeout_seconds=1,
+    )
+    assert advice.available is False
+    assert advice.error == "RuntimeError"
+
+
+def test_generate_returns_on_timeout():
+    class Slow:
+        model = "slow"
+
+        def run_structured(self, **kwargs):
+            time.sleep(0.3)
+            raise AssertionError("should not be awaited")
+
+    started = time.monotonic()
+    advice = PostInterviewAdvisor(Slow(), timeout_seconds=0.05).generate(
+        job_description="",
+        candidate_resume="",
+        transcript=TRANSCRIPT,
+        report=InterviewEvaluationReport(),
+    )
+    elapsed = time.monotonic() - started
+    assert advice.available is False
+    assert advice.error
+    assert elapsed < 0.25
 
 
 def test_format_transcript_labels_roles():

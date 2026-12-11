@@ -77,9 +77,9 @@ def create_voice_session(request: CreateVoiceSessionRequest) -> CreateVoiceSessi
         scorer = RealtimeScorer(
             client=JEVClient(url=JEV_URL, model=JEV_MODEL),
             api_key=jev_api_key(),
-            job_description=topic,
-            candidate_resume=request.resume,
-            evaluation_criteria=request.evaluation_criteria,
+            job_description=archive.read_text("job_description.txt") or topic,
+            candidate_resume=archive.read_text("resume.txt") or request.resume,
+            evaluation_criteria=archive.read_text("evaluation_criteria.txt") or request.evaluation_criteria,
             min_entries=REALTIME_SCORE_MIN_ENTRIES,
         )
     session = STATE.create(

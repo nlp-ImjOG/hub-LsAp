@@ -93,11 +93,14 @@ class RealtimeInterviewerAgent:
             except Exception as exc:
                 self._score_failures += 1
                 abandoned = self._score_failures >= 3
-                self.emit("local.realtime_score_failed", {
-                    "index": len(self.live_scores) + 1,
-                    "error": str(exc),
-                    "abandoned": abandoned,
-                })
+                try:
+                    self.emit("local.realtime_score_failed", {
+                        "index": len(self.live_scores) + 1,
+                        "error": str(exc),
+                        "abandoned": abandoned,
+                    })
+                except Exception:
+                    pass
                 if abandoned:
                     self._scored_index = len(snapshot)
                     self._score_failures = 0
@@ -105,14 +108,24 @@ class RealtimeInterviewerAgent:
             self._score_failures = 0
             self._scored_index = len(snapshot)
             self.live_scores.append(record)
-            self.archive.append_jsonl("live_scores.jsonl", record)
-            self.emit("local.realtime_score", {"record": record})
+            try:
+                self.archive.append_jsonl("live_scores.jsonl", record)
+            except Exception:
+                # 归档写失败不应终止打分线程；内存记录仍可继续服务当前会话。
+                pass
+            try:
+                self.emit("local.realtime_score", {"record": record})
+            except Exception:
+                pass
 
     def _stop_scoring(self):
         """等待在途打分结束，避免评估读到 live_scores.jsonl 时缺最后一条。"""
         thread = self._score_thread
         if thread is not None and thread is not threading.current_thread():
             thread.join(timeout=5)
+            if thread.is_alive():
+                # 保留引用，让后续 _run/close 收尾还能再等一次在途 JEV 调用。
+                return
         self._score_thread = None
 
     def emit(self, event_type, payload):
