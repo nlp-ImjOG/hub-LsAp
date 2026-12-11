@@ -113,7 +113,8 @@ def _question_score_criteria(item: JEVInterviewQuestion) -> list[str]:
     ])
 
 
-def _normalize_scores(raw_answers) -> dict[str, JEVNormalizedScore]:
+def normalize_score_answers(raw_answers) -> dict[str, JEVNormalizedScore]:
+    """Normalize raw JEV `score` answers onto the shared 0..100 scale."""
     scores = {}
     for key, item in (raw_answers or {}).items():
         try:
@@ -133,6 +134,10 @@ def _normalize_scores(raw_answers) -> dict[str, JEVNormalizedScore]:
             probabilities=answer.probabilities or {},
         )
     return scores
+
+
+# 向后兼容旧调用；实时评分也复用同一套归一化规则。
+_normalize_scores = normalize_score_answers
 
 
 def score_interview(
@@ -214,4 +219,4 @@ def score_interview(
     return result
 
 
-__all__ = ["DIMENSION_LABELS", "score_interview"]
+__all__ = ["DIMENSION_LABELS", "normalize_score_answers", "score_interview"]
