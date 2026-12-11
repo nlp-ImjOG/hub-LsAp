@@ -102,3 +102,35 @@ def test_close_joins_the_scoring_thread():
     assert not thread.is_alive()
     assert agent._score_thread is None
     assert agent.closed.is_set()
+
+
+def test_state_create_passes_scorer_to_agent(monkeypatch):
+    from service.session import SessionState
+
+    captured = {}
+
+    class FakeAgent:
+        id = "c" * 32
+
+        def __init__(self, config, *, archive, scorer=None, score_interval=0, score_min_entries=2, on_finished=None):
+            captured["scorer"] = scorer
+            captured["interval"] = score_interval
+            captured["min_entries"] = score_min_entries
+
+        def start(self):
+            pass
+
+    monkeypatch.setattr("service.session.RealtimeInterviewerAgent", FakeAgent)
+    monkeypatch.setattr(
+        "service.session.SessionArchive.create",
+        lambda archive_id: type("A", (), {"id": archive_id})(),
+    )
+    state = SessionState()
+    scorer = object()
+    state.create(
+        {"api_key": "k", "questions": [], "instructions": "i"},
+        scorer=scorer,
+        score_interval=60,
+        score_min_entries=2,
+    )
+    assert captured == {"scorer": scorer, "interval": 60, "min_entries": 2}

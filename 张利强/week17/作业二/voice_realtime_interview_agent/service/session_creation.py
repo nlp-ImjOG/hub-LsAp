@@ -1,8 +1,24 @@
 """Creation of realtime voice interview sessions."""
+from agent.base.jev_client import JEVClient
 from agent.realtime_interviewer_prompt import build_instructions
-from models import ArchivedSessionConfig, CreateVoiceSessionRequest, CreateVoiceSessionResponse, DuplexSessionConfig
+from agent.realtime_scoring import RealtimeScorer
+from models import (
+    ArchivedSessionConfig,
+    CreateVoiceSessionRequest,
+    CreateVoiceSessionResponse,
+    DuplexSessionConfig,
+    RealtimeScoringStatus,
+)
 
-from config import env_api_key
+from config import (
+    JEV_MODEL,
+    JEV_URL,
+    REALTIME_SCORE_INTERVAL_SECONDS,
+    REALTIME_SCORE_MIN_ENTRIES,
+    env_api_key,
+    jev_api_key,
+    realtime_scoring_enabled,
+)
 from storage.archive import SessionArchive, new_session_id
 from .session import STATE
 
@@ -56,5 +72,27 @@ def create_voice_session(request: CreateVoiceSessionRequest) -> CreateVoiceSessi
         evaluation_criteria=request.evaluation_criteria,
     ))
     archive.update_metadata(status="starting", title=request.title or "模拟面试", question_count=len(questions))
-    session = STATE.create(session_config)
-    return CreateVoiceSessionResponse(session_id=session.id, has_env_key=bool(env_api_key()))
+    scorer = None
+    if realtime_scoring_enabled():
+        scorer = RealtimeScorer(
+            client=JEVClient(url=JEV_URL, model=JEV_MODEL),
+            api_key=jev_api_key(),
+            job_description=topic,
+            candidate_resume=request.resume,
+            evaluation_criteria=request.evaluation_criteria,
+            min_entries=REALTIME_SCORE_MIN_ENTRIES,
+        )
+    session = STATE.create(
+        session_config,
+        scorer=scorer,
+        score_interval=REALTIME_SCORE_INTERVAL_SECONDS,
+        score_min_entries=REALTIME_SCORE_MIN_ENTRIES,
+    )
+    return CreateVoiceSessionResponse(
+        session_id=session.id,
+        has_env_key=bool(env_api_key()),
+        realtime_scoring=RealtimeScoringStatus(
+            enabled=scorer is not None,
+            interval=REALTIME_SCORE_INTERVAL_SECONDS if scorer else 0,
+        ),
+    )

@@ -16,7 +16,7 @@ class SessionState:
         self.sessions = {}
         self.finished_sessions = {}
 
-    def create(self, config):
+    def create(self, config, *, scorer=None, score_interval=0, score_min_entries=2):
         config = DuplexSessionConfig.model_validate(config)
         archive_id = str(config.archive_id or new_session_id())
         config = config.model_copy(update={"archive_id": archive_id})
@@ -24,7 +24,14 @@ class SessionState:
             if archive_id in self.sessions or archive_id in self.finished_sessions:
                 raise ValueError("this interview archive already has a voice session")
             archive = SessionArchive.create(archive_id)
-            session = RealtimeInterviewerAgent(config, archive=archive, on_finished=self._mark_finished)
+            session = RealtimeInterviewerAgent(
+                config,
+                archive=archive,
+                on_finished=self._mark_finished,
+                scorer=scorer,
+                score_interval=score_interval,
+                score_min_entries=score_min_entries,
+            )
             self.sessions[session.id] = session
         try:
             session.start()
